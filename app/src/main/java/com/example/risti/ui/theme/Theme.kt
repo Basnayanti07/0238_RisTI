@@ -1,57 +1,49 @@
 package com.example.risti.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+/**
+ * Skema warna RisTI: Hijau UMY dominan, putih, dan emas sebagai aksen (sesuai prototipe).
+ * Hanya mode terang, dan dynamic color (warna dari wallpaper Android 12+) tidak dipakai
+ * supaya Hijau UMY tampil sama di semua perangkat.
+ */
+private val SkemaWarnaRisTI = lightColorScheme(
+    primary = HijauUmy,
     onPrimary = Color.White,
+    primaryContainer = HijauMuda,
+    onPrimaryContainer = HijauTua,
+    secondary = HijauUmy,
     onSecondary = Color.White,
+    secondaryContainer = HijauMuda,
+    onSecondaryContainer = HijauTua,
+    tertiary = Emas,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = LatarAplikasi,
+    onBackground = TeksUtama,
+    surface = Permukaan,
+    onSurface = TeksUtama,
+    surfaceVariant = Color(0xFFE7EEE7),
+    onSurfaceVariant = TeksRedup,
+    surfaceContainerLowest = Permukaan,
+    surfaceContainerLow = Color(0xFFF3F6F2),
+    surfaceContainer = Color(0xFFEAF1EA),
+    surfaceContainerHigh = Color(0xFFE7EEE7),
+    surfaceContainerHighest = Color(0xFFE1E8E1),
+    outline = GarisInput,
+    outlineVariant = GarisTepi,
+    error = MerahError,
+    onError = Color.White,
+    errorContainer = MerahErrorMuda,
+    onErrorContainer = DitolakTeks,
 )
 
 @Composable
-fun RisTITheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun RisTITheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = SkemaWarnaRisTI,
         typography = Typography,
         content = content
     )
