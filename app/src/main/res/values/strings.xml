@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">RisTI</string>
+    <string name="judul_login">Masuk</string>
+    <string name="judul_register">Daftar</string>
+    <string name="judul_beranda">Beranda</string>
+    <string name="judul_karya_saya">Karya Saya</string>
+    <string name="judul_koleksi">Koleksi</string>
+    <string name="judul_profil">Profil</string>
+    <string name="judul_review">Review</string>
+    <string name="judul_dashboard">Dashboard</string>
+    <string name="judul_data_master">Data Master</string>
+    <string name="judul_pilihan">Pilihan</string>
 </resources>
