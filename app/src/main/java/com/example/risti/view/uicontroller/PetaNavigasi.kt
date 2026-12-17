@@ -18,6 +18,7 @@ import com.example.risti.view.route.DestinasiPilihan
 import com.example.risti.view.route.DestinasiProfil
 import com.example.risti.view.route.DestinasiRegister
 import com.example.risti.view.route.DestinasiReview
+import com.example.risti.view.HalamanRegister
 
 @Composable
 fun RisTIApp(navController: NavHostController = rememberNavController()) {
@@ -52,7 +53,13 @@ fun HostNavigasi(
                 }
             )
         }
-        composable(DestinasiRegister.route) { HalamanBelumTersedia(DestinasiRegister.titleRes) }
+        composable(DestinasiRegister.route) {
+            HalamanRegister(
+                keLogin = { navController.popBackStack() },
+                // REQ-03: setelah berhasil, kembali ke halaman login.
+                registerBerhasil = { navController.popBackStack() }
+            )
+        }
 
         // Mahasiswa
         composable(DestinasiBeranda.route) { HalamanBelumTersedia(DestinasiBeranda.titleRes) }
