@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.risti.repositori.AplikasiRisTI
+import com.example.risti.viewmodel.AplikasiViewModel
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.SplashViewModel
@@ -15,6 +16,7 @@ object PenyediaViewModel {
         initializer { LoginViewModel(aplikasiRisTI().container.repositoriAuth) }
         initializer { RegisterViewModel(aplikasiRisTI().container.repositoriAuth) }
         initializer { SplashViewModel(aplikasiRisTI().container.repositoriAuth) }
+        initializer { AplikasiViewModel(aplikasiRisTI().container.repositoriAuth) }
     }
 }
 

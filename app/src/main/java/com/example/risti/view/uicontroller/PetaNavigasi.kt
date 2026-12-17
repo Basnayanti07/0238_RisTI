@@ -1,12 +1,36 @@
 package com.example.risti.view.uicontroller
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.risti.view.HalamanLogin
+import com.example.risti.view.HalamanRegister
+import com.example.risti.view.HalamanSplash
 import com.example.risti.view.komponen.HalamanBelumTersedia
 import com.example.risti.view.route.DestinasiBeranda
 import com.example.risti.view.route.DestinasiDashboard
@@ -14,17 +38,40 @@ import com.example.risti.view.route.DestinasiDataMaster
 import com.example.risti.view.route.DestinasiKaryaSaya
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.view.route.DestinasiLogin
+import com.example.risti.view.route.DestinasiNavigasi
 import com.example.risti.view.route.DestinasiPilihan
 import com.example.risti.view.route.DestinasiProfil
 import com.example.risti.view.route.DestinasiRegister
 import com.example.risti.view.route.DestinasiReview
-import com.example.risti.view.HalamanRegister
-import com.example.risti.view.HalamanSplash
 import com.example.risti.view.route.DestinasiSplash
+import com.example.risti.viewmodel.AplikasiViewModel
+import com.example.risti.viewmodel.provider.PenyediaViewModel
 
-@Composable
-fun RisTIApp(navController: NavHostController = rememberNavController()) {
-    HostNavigasi(navController = navController)
+/** Satu menu di bottom bar. */
+private data class MenuBawah(val tujuan: DestinasiNavigasi, val ikon: ImageVector)
+
+private val menuMahasiswa = listOf(
+    MenuBawah(DestinasiBeranda, Icons.Filled.Home),
+    MenuBawah(DestinasiKaryaSaya, Icons.Filled.Description),
+    MenuBawah(DestinasiKoleksi, Icons.Filled.Bookmark),
+    MenuBawah(DestinasiProfil, Icons.Filled.Person)
+)
+private val menuReviewer = listOf(
+    MenuBawah(DestinasiBeranda, Icons.Filled.Home),
+    MenuBawah(DestinasiReview, Icons.Filled.RateReview)
+)
+private val menuAdmin = listOf(
+    MenuBawah(DestinasiDashboard, Icons.Filled.Dashboard),
+    MenuBawah(DestinasiDataMaster, Icons.Filled.Storage),
+    MenuBawah(DestinasiPilihan, Icons.Filled.Star)
+)
+
+/** Menu bawah sesuai peran (SRS: mahasiswa 4 menu, reviewer 2, admin 3). */
+private fun menuUntuk(peran: String?): List<MenuBawah> = when (peran) {
+    "mahasiswa" -> menuMahasiswa
+    "reviewer" -> menuReviewer
+    "admin" -> menuAdmin
+    else -> emptyList()
 }
 
 /** Halaman utama sesuai peran (REQ-04, REQ-07). */
@@ -32,6 +79,48 @@ fun halamanAwal(peran: String): String = when (peran) {
     "reviewer" -> DestinasiReview.route
     "admin" -> DestinasiDashboard.route
     else -> DestinasiBeranda.route
+}
+
+@Composable
+fun RisTIApp(
+    navController: NavHostController = rememberNavController(),
+    viewModel: AplikasiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val peran by viewModel.peran.collectAsState()
+    val entri by navController.currentBackStackEntryAsState()
+    val ruteSekarang = entri?.destination?.route
+
+    val peranSekarang = peran
+    val menu = menuUntuk(peranSekarang)
+    val tampilkanMenu = peranSekarang != null && menu.any { it.tujuan.route == ruteSekarang }
+
+    Scaffold(
+        // Status bar diurus Scaffold di tiap halaman, jadi Scaffold luar tidak menambah jarak.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (tampilkanMenu && peranSekarang != null) {
+                NavigationBar {
+                    menu.forEach { item ->
+                        NavigationBarItem(
+                            selected = ruteSekarang == item.tujuan.route,
+                            onClick = {
+                                navController.navigate(item.tujuan.route) {
+                                    // Riwayat tidak menumpuk saat berpindah menu.
+                                    popUpTo(halamanAwal(peranSekarang)) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(item.ikon, contentDescription = null) },
+                            label = { Text(stringResource(item.tujuan.titleRes)) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        HostNavigasi(navController = navController, modifier = Modifier.padding(innerPadding))
+    }
 }
 
 @Composable
@@ -55,7 +144,6 @@ fun HostNavigasi(
                 }
             )
         }
-
         composable(DestinasiLogin.route) {
             HalamanLogin(
                 keRegister = { navController.navigate(DestinasiRegister.route) },
@@ -89,4 +177,4 @@ fun HostNavigasi(
         composable(DestinasiDataMaster.route) { HalamanBelumTersedia(DestinasiDataMaster.titleRes) }
         composable(DestinasiPilihan.route) { HalamanBelumTersedia(DestinasiPilihan.titleRes) }
     }
-}
+}*
