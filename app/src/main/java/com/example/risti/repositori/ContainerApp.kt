@@ -18,6 +18,7 @@ import retrofit2.Retrofit
 interface ContainerApp {
     val tokenManager: TokenManager
     val apiService: ApiService
+    val repositoriAuth: RepositoriAuth
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -66,6 +67,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val apiService: ApiService by lazy {
         retrofit.create(ApiService::class.java)
+    }
+
+    override val repositoriAuth: RepositoriAuth by lazy {
+        JaringanRepositoriAuth(apiService, tokenManager)
     }
 }
 
