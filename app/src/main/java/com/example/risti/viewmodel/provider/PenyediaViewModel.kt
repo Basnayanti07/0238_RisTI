@@ -1,0 +1,19 @@
+package com.example.risti.viewmodel.provider
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.risti.repositori.AplikasiRisTI
+import com.example.risti.viewmodel.LoginViewModel
+
+/** Pembuat semua ViewModel (pola praktikum). Satu initializer per ViewModel. */
+object PenyediaViewModel {
+    val Factory = viewModelFactory {
+        initializer { LoginViewModel(aplikasiRisTI().container.repositoriAuth) }
+    }
+}
+
+/** Mengambil AplikasiRisTI (yang menyimpan container) dari CreationExtras. */
+fun CreationExtras.aplikasiRisTI(): AplikasiRisTI =
+    (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AplikasiRisTI)
