@@ -19,6 +19,8 @@ import com.example.risti.view.route.DestinasiProfil
 import com.example.risti.view.route.DestinasiRegister
 import com.example.risti.view.route.DestinasiReview
 import com.example.risti.view.HalamanRegister
+import com.example.risti.view.HalamanSplash
+import com.example.risti.view.route.DestinasiSplash
 
 @Composable
 fun RisTIApp(navController: NavHostController = rememberNavController()) {
@@ -39,9 +41,21 @@ fun HostNavigasi(
 ) {
     NavHost(
         navController = navController,
-        startDestination = DestinasiLogin.route,
+        startDestination = DestinasiSplash.route,
         modifier = modifier
     ) {
+        composable(DestinasiSplash.route) {
+            HalamanSplash(
+                sesiDiperiksa = { peran ->
+                    val tujuan = if (peran != null) halamanAwal(peran) else DestinasiLogin.route
+                    navController.navigate(tujuan) {
+                        // Splash dibuang dari riwayat: tombol Back tidak kembali ke Splash.
+                        popUpTo(DestinasiSplash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(DestinasiLogin.route) {
             HalamanLogin(
                 keRegister = { navController.navigate(DestinasiRegister.route) },
