@@ -6,11 +6,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.risti.repositori.AplikasiRisTI
 import com.example.risti.viewmodel.LoginViewModel
+import com.example.risti.viewmodel.RegisterViewModel
 
 /** Pembuat semua ViewModel (pola praktikum). Satu initializer per ViewModel. */
 object PenyediaViewModel {
     val Factory = viewModelFactory {
         initializer { LoginViewModel(aplikasiRisTI().container.repositoriAuth) }
+        initializer { RegisterViewModel(aplikasiRisTI().container.repositoriAuth) }
     }
 }
 
