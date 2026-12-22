@@ -17,8 +17,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -94,6 +98,18 @@ fun RisTIApp(
     val menu = menuUntuk(peranSekarang)
     val tampilkanMenu = peranSekarang != null && menu.any { it.tujuan.route == ruteSekarang }
 
+    // REQ-09..11: jika sesi berakhir (Keluar atau refresh token ditolak), buka Login
+    // dan hapus seluruh riwayat halaman agar tombol Back tidak bisa kembali.
+    var peranSebelumnya by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(peranSekarang) {
+        if (peranSebelumnya != null && peranSekarang == null) {
+            navController.navigate(DestinasiLogin.route) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+        peranSebelumnya = peranSekarang
+    }
+
     Scaffold(
         // Status bar diurus Scaffold di tiap halaman, jadi Scaffold luar tidak menambah jarak.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -119,13 +135,18 @@ fun RisTIApp(
             }
         }
     ) { innerPadding ->
-        HostNavigasi(navController = navController, modifier = Modifier.padding(innerPadding))
+        HostNavigasi(
+            navController = navController,
+            onKeluar = viewModel::keluar,
+            modifier = Modifier.padding(innerPadding)
+        )
     }
 }
 
 @Composable
 fun HostNavigasi(
     navController: NavHostController,
+    onKeluar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -167,14 +188,20 @@ fun HostNavigasi(
         composable(DestinasiBeranda.route) { HalamanBelumTersedia(DestinasiBeranda.titleRes) }
         composable(DestinasiKaryaSaya.route) { HalamanBelumTersedia(DestinasiKaryaSaya.titleRes) }
         composable(DestinasiKoleksi.route) { HalamanBelumTersedia(DestinasiKoleksi.titleRes) }
-        composable(DestinasiProfil.route) { HalamanBelumTersedia(DestinasiProfil.titleRes) }
+        composable(DestinasiProfil.route) {
+            HalamanBelumTersedia(DestinasiProfil.titleRes, onKeluar = onKeluar)
+        }
 
         // Reviewer
-        composable(DestinasiReview.route) { HalamanBelumTersedia(DestinasiReview.titleRes) }
+        composable(DestinasiReview.route) {
+            HalamanBelumTersedia(DestinasiReview.titleRes, onKeluar = onKeluar)
+        }
 
         // Admin
-        composable(DestinasiDashboard.route) { HalamanBelumTersedia(DestinasiDashboard.titleRes) }
+        composable(DestinasiDashboard.route) {
+            HalamanBelumTersedia(DestinasiDashboard.titleRes, onKeluar = onKeluar)
+        }
         composable(DestinasiDataMaster.route) { HalamanBelumTersedia(DestinasiDataMaster.titleRes) }
         composable(DestinasiPilihan.route) { HalamanBelumTersedia(DestinasiPilihan.titleRes) }
     }
-}*
+}

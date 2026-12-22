@@ -3,9 +3,16 @@ package com.example.risti.view.komponen
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-/** Penanda sementara untuk halaman yang isinya dikerjakan pada sesi berikutnya. */
+/**
+ * Penanda sementara untuk halaman yang isinya dikerjakan pada sesi berikutnya.
+ * onKeluar diisi untuk Profil, Review, dan Dashboard: halaman yang memuat tombol Keluar (SRS 3.4).
+ */
 @Composable
-fun HalamanBelumTersedia(@StringRes judul: Int, modifier: Modifier = Modifier) {
+fun HalamanBelumTersedia(
+    @StringRes judul: Int,
+    modifier: Modifier = Modifier,
+    onKeluar: (() -> Unit)? = null
+) {
     Scaffold(modifier = modifier) { innerPadding ->
         Column(
             modifier = Modifier
@@ -31,6 +45,18 @@ fun HalamanBelumTersedia(@StringRes judul: Int, modifier: Modifier = Modifier) {
                 text = "Isi halaman ini dikerjakan pada sesi berikutnya.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (onKeluar != null) {
+                Spacer(Modifier.height(24.dp))
+                OutlinedButton(
+                    onClick = onKeluar,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                    Text(text = "Keluar", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
         }
     }
 }
