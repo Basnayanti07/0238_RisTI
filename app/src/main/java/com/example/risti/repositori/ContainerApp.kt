@@ -23,6 +23,7 @@ interface ContainerApp {
     val repositoriKarya: RepositoriKarya
     val riwayatBacaan: RiwayatBacaan
     val repositoriReview: RepositoriReview
+    val repositoriKoleksi: RepositoriKoleksi
 }
 
 class DefaultContainerApp(private val context: Context) : ContainerApp {
@@ -85,6 +86,10 @@ class DefaultContainerApp(private val context: Context) : ContainerApp {
 
     override val repositoriReview: RepositoriReview by lazy {
         JaringanRepositoriReview(apiService, context)
+    }
+
+    override val repositoriKoleksi: RepositoriKoleksi by lazy {
+        JaringanRepositoriKoleksi(apiService)
     }
 }
 
