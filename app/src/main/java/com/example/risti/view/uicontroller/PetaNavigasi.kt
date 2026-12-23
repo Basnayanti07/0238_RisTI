@@ -36,6 +36,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.risti.view.HalamanBeranda
 import com.example.risti.view.HalamanDetail
+import com.example.risti.view.HalamanFormKarya
+import com.example.risti.view.HalamanKaryaSaya
 import com.example.risti.view.HalamanLogin
 import com.example.risti.view.HalamanRegister
 import com.example.risti.view.HalamanSplash
@@ -44,6 +46,7 @@ import com.example.risti.view.route.DestinasiBeranda
 import com.example.risti.view.route.DestinasiDashboard
 import com.example.risti.view.route.DestinasiDataMaster
 import com.example.risti.view.route.DestinasiDetail
+import com.example.risti.view.route.DestinasiFormKarya
 import com.example.risti.view.route.DestinasiKaryaSaya
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.view.route.DestinasiLogin
@@ -204,7 +207,26 @@ fun HostNavigasi(
         }
 
         // Mahasiswa
-        composable(DestinasiKaryaSaya.route) { HalamanBelumTersedia(DestinasiKaryaSaya.titleRes) }
+        composable(DestinasiKaryaSaya.route) {
+            HalamanKaryaSaya(
+                keUnggah = { navController.navigate(DestinasiFormKarya.route) },
+                keUbah = { id ->
+                    navController.navigate("${DestinasiFormKarya.route}?${DestinasiFormKarya.idKaryaArg}=$id")
+                },
+                keDetail = { id -> navController.navigate("${DestinasiDetail.route}/$id") }
+            )
+        }
+        composable(
+            route = DestinasiFormKarya.routeWithArgs,
+            arguments = listOf(
+                navArgument(DestinasiFormKarya.idKaryaArg) {
+                    type = NavType.IntType
+                    defaultValue = DestinasiFormKarya.TANPA_ID
+                }
+            )
+        ) {
+            HalamanFormKarya(kembali = { navController.navigateUp() })
+        }
         composable(DestinasiKoleksi.route) { HalamanBelumTersedia(DestinasiKoleksi.titleRes) }
         composable(DestinasiProfil.route) {
             HalamanBelumTersedia(DestinasiProfil.titleRes, onKeluar = onKeluar)
