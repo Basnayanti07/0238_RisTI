@@ -28,11 +28,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.risti.view.HalamanBeranda
+import com.example.risti.view.HalamanDetail
 import com.example.risti.view.HalamanLogin
 import com.example.risti.view.HalamanRegister
 import com.example.risti.view.HalamanSplash
@@ -40,6 +43,7 @@ import com.example.risti.view.komponen.HalamanBelumTersedia
 import com.example.risti.view.route.DestinasiBeranda
 import com.example.risti.view.route.DestinasiDashboard
 import com.example.risti.view.route.DestinasiDataMaster
+import com.example.risti.view.route.DestinasiDetail
 import com.example.risti.view.route.DestinasiKaryaSaya
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.view.route.DestinasiLogin
@@ -188,9 +192,15 @@ fun HostNavigasi(
         // Mahasiswa dan reviewer
         composable(DestinasiBeranda.route) {
             HalamanBeranda(
-                // Halaman Detail dibuat pada langkah berikutnya.
-                keDetail = { }
+                keDetail = { id -> navController.navigate("${DestinasiDetail.route}/$id") }
             )
+        }
+        composable(
+            route = DestinasiDetail.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetail.idKaryaArg) { type = NavType.IntType })
+        ) {
+            // REQ-21: kembali ke halaman asal (Beranda, Koleksi, atau Riwayat Bacaan).
+            HalamanDetail(kembali = { navController.navigateUp() })
         }
 
         // Mahasiswa
