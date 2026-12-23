@@ -6,6 +6,7 @@ import com.example.risti.apiservice.ApiService
 import com.example.risti.apiservice.AuthInterceptor
 import com.example.risti.apiservice.LayananRefreshToken
 import com.example.risti.apiservice.TokenAuthenticator
+import com.example.risti.local.RiwayatBacaan
 import com.example.risti.local.TokenManager
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -20,9 +21,10 @@ interface ContainerApp {
     val apiService: ApiService
     val repositoriAuth: RepositoriAuth
     val repositoriKarya: RepositoriKarya
+    val riwayatBacaan: RiwayatBacaan
 }
 
-class DefaultContainerApp(context: Context) : ContainerApp {
+class DefaultContainerApp(private val context: Context) : ContainerApp {
 
     /** XAMPP di laptop diakses dari emulator lewat 10.0.2.2 (SRS 4.4). Wajib diakhiri "/". */
     private val baseUrl = "http://10.0.2.2/0238_API_RisTI/"
@@ -75,8 +77,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     }
 
     override val repositoriKarya: RepositoriKarya by lazy {
-        JaringanRepositoriKarya(apiService)
+        JaringanRepositoriKarya(apiService, context)
     }
+
+    override val riwayatBacaan: RiwayatBacaan = RiwayatBacaan(context)
 }
 
 /** Dibuat Android sekali saat aplikasi dibuka; didaftarkan di AndroidManifest (android:name). */

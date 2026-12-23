@@ -11,11 +11,14 @@ import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
 import com.example.risti.modeldata.Universitas
+import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Streaming
 
 /**
  * Endpoint RisTI API (SRS 4.4). Base URL: http://10.0.2.2/0238_API_RisTI/
@@ -55,6 +58,18 @@ interface ApiService {
 
     @GET("jenis-karya")
     suspend fun daftarJenisKarya(): ApiResponse<List<Referensi>>
+
+    // ------------------------------------------------------------------
+    // Detail karya (REQ-17..19)
+    // ------------------------------------------------------------------
+
+    @GET("karya/{id}")
+    suspend fun detailKarya(@Path("id") id: Int): ApiResponse<Karya>
+
+    /** File PDF mentah; @Streaming agar tidak seluruhnya ditampung di memori sekaligus. */
+    @Streaming
+    @GET("karya/{id}/berkas")
+    suspend fun unduhBerkas(@Path("id") id: Int): ResponseBody
 }
 
 /**
