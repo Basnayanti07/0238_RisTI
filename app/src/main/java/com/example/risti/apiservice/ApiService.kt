@@ -1,6 +1,7 @@
 package com.example.risti.apiservice
 
 import com.example.risti.modeldata.ApiResponse
+import com.example.risti.modeldata.IdKarya
 import com.example.risti.modeldata.Karya
 import com.example.risti.modeldata.KaryaPilihan
 import com.example.risti.modeldata.LoginData
@@ -11,11 +12,17 @@ import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
 import com.example.risti.modeldata.Universitas
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.PartMap
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
@@ -70,6 +77,33 @@ interface ApiService {
     @Streaming
     @GET("karya/{id}/berkas")
     suspend fun unduhBerkas(@Path("id") id: Int): ResponseBody
+
+    // ------------------------------------------------------------------
+    // Karya Saya (REQ-22..29). Unggah dan ubah memakai multipart dengan POST,
+    // karena PHP tidak membaca file pada request PUT (SRS 4.4).
+    // ------------------------------------------------------------------
+
+    @GET("karya/saya")
+    suspend fun karyaSaya(@Query("q") q: String? = null): ApiResponse<List<Karya>>
+
+    @Multipart
+    @POST("karya")
+    suspend fun unggahKarya(
+        @PartMap data: Map<String, @JvmSuppressWildcards RequestBody>,
+        @Part berkas: MultipartBody.Part
+    ): ApiResponse<IdKarya>
+
+    /** berkas null berarti file PDF lama tetap dipakai (REQ-27). */
+    @Multipart
+    @POST("karya/{id}")
+    suspend fun ubahKarya(
+        @Path("id") id: Int,
+        @PartMap data: Map<String, @JvmSuppressWildcards RequestBody>,
+        @Part berkas: MultipartBody.Part?
+    ): ApiResponse<IdKarya>
+
+    @DELETE("karya/{id}")
+    suspend fun hapusKarya(@Path("id") id: Int): ApiResponse<Unit>
 }
 
 /**

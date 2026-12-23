@@ -46,3 +46,16 @@ data class Referensi(
     val id: Int,
     val nama: String
 )
+
+/** Data id dari respons unggah dan ubah karya: { "id": 5 }. */
+@Serializable
+data class IdKarya(val id: Int)
+
+/** Isi form unggah dan ubah karya (REQ-23, REQ-27); file PDF dikirim terpisah. */
+data class FormKarya(
+    val judul: String,
+    val abstrak: String,
+    val tahun: Int,
+    val kategoriId: Int,
+    val jenisId: Int
+)
