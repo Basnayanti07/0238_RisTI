@@ -32,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.risti.view.HalamanBeranda
 import com.example.risti.view.HalamanLogin
 import com.example.risti.view.HalamanRegister
 import com.example.risti.view.HalamanSplash
@@ -184,8 +185,15 @@ fun HostNavigasi(
             )
         }
 
+        // Mahasiswa dan reviewer
+        composable(DestinasiBeranda.route) {
+            HalamanBeranda(
+                // Halaman Detail dibuat pada langkah berikutnya.
+                keDetail = { }
+            )
+        }
+
         // Mahasiswa
-        composable(DestinasiBeranda.route) { HalamanBelumTersedia(DestinasiBeranda.titleRes) }
         composable(DestinasiKaryaSaya.route) { HalamanBelumTersedia(DestinasiKaryaSaya.titleRes) }
         composable(DestinasiKoleksi.route) { HalamanBelumTersedia(DestinasiKoleksi.titleRes) }
         composable(DestinasiProfil.route) {
