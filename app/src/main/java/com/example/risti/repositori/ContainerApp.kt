@@ -22,6 +22,7 @@ interface ContainerApp {
     val repositoriAuth: RepositoriAuth
     val repositoriKarya: RepositoriKarya
     val riwayatBacaan: RiwayatBacaan
+    val repositoriReview: RepositoriReview
 }
 
 class DefaultContainerApp(private val context: Context) : ContainerApp {
@@ -81,6 +82,10 @@ class DefaultContainerApp(private val context: Context) : ContainerApp {
     }
 
     override val riwayatBacaan: RiwayatBacaan = RiwayatBacaan(context)
+
+    override val repositoriReview: RepositoriReview by lazy {
+        JaringanRepositoriReview(apiService, context)
+    }
 }
 
 /** Dibuat Android sekali saat aplikasi dibuka; didaftarkan di AndroidManifest (android:name). */
