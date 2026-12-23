@@ -39,7 +39,9 @@ import com.example.risti.view.HalamanDetail
 import com.example.risti.view.HalamanFormKarya
 import com.example.risti.view.HalamanKaryaSaya
 import com.example.risti.view.HalamanLogin
+import com.example.risti.view.HalamanPdf
 import com.example.risti.view.HalamanRegister
+import com.example.risti.view.HalamanReview
 import com.example.risti.view.HalamanSplash
 import com.example.risti.view.komponen.HalamanBelumTersedia
 import com.example.risti.view.route.DestinasiBeranda
@@ -51,6 +53,7 @@ import com.example.risti.view.route.DestinasiKaryaSaya
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.view.route.DestinasiLogin
 import com.example.risti.view.route.DestinasiNavigasi
+import com.example.risti.view.route.DestinasiPdf
 import com.example.risti.view.route.DestinasiPilihan
 import com.example.risti.view.route.DestinasiProfil
 import com.example.risti.view.route.DestinasiRegister
@@ -234,7 +237,16 @@ fun HostNavigasi(
 
         // Reviewer
         composable(DestinasiReview.route) {
-            HalamanBelumTersedia(DestinasiReview.titleRes, onKeluar = onKeluar)
+            HalamanReview(
+                keLihatPdf = { id -> navController.navigate("${DestinasiPdf.route}/$id") },
+                onKeluar = onKeluar
+            )
+        }
+        composable(
+            route = DestinasiPdf.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiPdf.idKaryaArg) { type = NavType.IntType })
+        ) {
+            HalamanPdf(kembali = { navController.navigateUp() })
         }
 
         // Admin
