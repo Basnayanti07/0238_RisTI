@@ -11,8 +11,10 @@ import com.example.risti.viewmodel.BerandaViewModel
 import com.example.risti.viewmodel.DetailViewModel
 import com.example.risti.viewmodel.FormKaryaViewModel
 import com.example.risti.viewmodel.KaryaSayaViewModel
+import com.example.risti.viewmodel.KoleksiViewModel
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.PdfViewModel
+import com.example.risti.viewmodel.ProfilViewModel
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.ReviewViewModel
 import com.example.risti.viewmodel.SplashViewModel
@@ -35,7 +37,8 @@ object PenyediaViewModel {
                 createSavedStateHandle(),
                 aplikasiRisTI().container.repositoriKarya,
                 aplikasiRisTI().container.repositoriAuth,
-                aplikasiRisTI().container.riwayatBacaan
+                aplikasiRisTI().container.riwayatBacaan,
+                aplikasiRisTI().container.repositoriKoleksi
             )
         }
         initializer { KaryaSayaViewModel(aplikasiRisTI().container.repositoriKarya) }
@@ -46,6 +49,13 @@ object PenyediaViewModel {
             )
         }
         initializer { ReviewViewModel(aplikasiRisTI().container.repositoriReview) }
+        initializer { KoleksiViewModel(aplikasiRisTI().container.repositoriKoleksi) }
+        initializer {
+            ProfilViewModel(
+                aplikasiRisTI().container.repositoriAuth,
+                aplikasiRisTI().container.riwayatBacaan
+            )
+        }
         initializer {
             PdfViewModel(
                 createSavedStateHandle(),

@@ -14,6 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,8 +48,8 @@ import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
  * Detail karya (SRS 3.6): judul, penulis, universitas, tahun, jenis, kategori, dan abstrak
- * tanpa identitas reviewer (REQ-17), serta tombol Unduh PDF (REQ-19).
- * Tombol Simpan ke koleksi (REQ-20) ditambahkan bersama fitur Koleksi.
+ * tanpa identitas reviewer (REQ-17), tombol Unduh PDF (REQ-19), serta tombol
+ * Simpan ke koleksi / Hapus dari koleksi khusus mahasiswa (REQ-20, REQ-30).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,6 +103,11 @@ fun HalamanDetail(
                 karya = karya,
                 sedangMengunduh = uiState.sedangMengunduh,
                 onUnduh = viewModel::unduhPdf,
+                // Hanya karya Disetujui yang dapat disimpan; karya sendiri yang belum disetujui tidak.
+                tampilkanKoleksi = uiState.adalahMahasiswa && karya.status == "Disetujui",
+                diKoleksi = uiState.koleksiId != null,
+                sedangMenyimpanKoleksi = uiState.sedangMenyimpanKoleksi,
+                onKoleksi = viewModel::ubahKoleksi,
                 modifier = Modifier.padding(innerPadding)
             )
         }
@@ -111,6 +119,10 @@ private fun IsiDetail(
     karya: Karya,
     sedangMengunduh: Boolean,
     onUnduh: () -> Unit,
+    tampilkanKoleksi: Boolean,
+    diKoleksi: Boolean,
+    sedangMenyimpanKoleksi: Boolean,
+    onKoleksi: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -158,6 +170,26 @@ private fun IsiDetail(
             } else {
                 Icon(Icons.Filled.Download, contentDescription = null)
                 Text("Unduh PDF", modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+
+        // REQ-20, REQ-30: hanya mahasiswa; label mengikuti status koleksi.
+        if (tampilkanKoleksi) {
+            OutlinedButton(
+                onClick = onKoleksi,
+                enabled = !sedangMenyimpanKoleksi,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Icon(
+                    if (diKoleksi) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                    contentDescription = null
+                )
+                Text(
+                    text = if (diKoleksi) "Hapus dari koleksi" else "Simpan ke koleksi",
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
     }
