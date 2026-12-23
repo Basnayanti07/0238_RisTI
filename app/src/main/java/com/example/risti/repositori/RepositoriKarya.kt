@@ -2,20 +2,26 @@ package com.example.risti.repositori
 
 import android.content.ContentValues
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.risti.apiservice.ApiService
+import com.example.risti.modeldata.FormKarya
 import com.example.risti.modeldata.Karya
 import com.example.risti.modeldata.KaryaPilihan
 import com.example.risti.modeldata.Referensi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.IOException
 
-/** Sumber data karya. Fungsi untuk Karya Saya ditambahkan pada langkah berikutnya. */
+/** Sumber data karya untuk Beranda, Detail, dan Karya Saya. */
 interface RepositoriKarya {
     suspend fun daftarKarya(
         q: String? = null,
@@ -32,6 +38,13 @@ interface RepositoriKarya {
 
     /** Mengunduh PDF ke penyimpanan perangkat; mengembalikan lokasi untuk ditampilkan. */
     suspend fun unduhPdf(id: Int, judul: String): String
+
+    suspend fun karyaSaya(q: String? = null): List<Karya>
+
+    /** Mengembalikan pesan berhasil dari server. */
+    suspend fun unggahKarya(form: FormKarya, pdf: Uri): String
+    suspend fun ubahKarya(id: Int, form: FormKarya, pdf: Uri?): String
+    suspend fun hapusKarya(id: Int): String
 }
 
 class JaringanRepositoriKarya(
@@ -74,6 +87,46 @@ class JaringanRepositoriKarya(
             .ifBlank { "karya-$id" } + ".pdf"
         // Menulis file termasuk pekerjaan berat, jadi dijalankan di thread IO.
         return withContext(Dispatchers.IO) { body.use { simpanPdf(it, nama) } }
+    }
+
+    /** REQ-22, REQ-29: karya milik sendiri beserta status, tanpa identitas reviewer. */
+    override suspend fun karyaSaya(q: String?): List<Karya> =
+        apiService.karyaSaya(q).data ?: emptyList()
+
+    /** REQ-23..26: server memeriksa PDF dan memilih reviewer secara otomatis. */
+    override suspend fun unggahKarya(form: FormKarya, pdf: Uri): String =
+        apiService.unggahKarya(bagianForm(form), bagianPdf(pdf)).message
+
+    /** REQ-27: file PDF baru bersifat opsional. */
+    override suspend fun ubahKarya(id: Int, form: FormKarya, pdf: Uri?): String =
+        apiService.ubahKarya(id, bagianForm(form), pdf?.let { bagianPdf(it) }).message
+
+    /** REQ-28: server ikut menghapus file PDF, koleksi, dan karya pilihan terkait. */
+    override suspend fun hapusKarya(id: Int): String =
+        apiService.hapusKarya(id).message
+
+    /** Field teks form multipart, dengan nama sama seperti $_POST di server. */
+    private fun bagianForm(form: FormKarya): Map<String, RequestBody> {
+        val teks = "text/plain".toMediaType()
+        return mapOf(
+            "judul" to form.judul.toRequestBody(teks),
+            "abstrak" to form.abstrak.toRequestBody(teks),
+            "tahun" to form.tahun.toString().toRequestBody(teks),
+            "kategori_id" to form.kategoriId.toString().toRequestBody(teks),
+            "jenis_id" to form.jenisId.toString().toRequestBody(teks)
+        )
+    }
+
+    /** Membaca PDF pilihan pengguna dan membungkusnya sebagai field file "berkas". */
+    private suspend fun bagianPdf(uri: Uri): MultipartBody.Part {
+        val isi = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        } ?: throw IOException("File PDF tidak dapat dibaca")
+        return MultipartBody.Part.createFormData(
+            "berkas",
+            "karya.pdf",
+            isi.toRequestBody("application/pdf".toMediaType())
+        )
     }
 
     private fun simpanPdf(body: ResponseBody, nama: String): String {
