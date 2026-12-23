@@ -1,6 +1,8 @@
 package com.example.risti.apiservice
 
 import com.example.risti.modeldata.ApiResponse
+import com.example.risti.modeldata.DaftarReview
+import com.example.risti.modeldata.HasilReview
 import com.example.risti.modeldata.IdKarya
 import com.example.risti.modeldata.Karya
 import com.example.risti.modeldata.KaryaPilihan
@@ -11,6 +13,7 @@ import com.example.risti.modeldata.Referensi
 import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
+import com.example.risti.modeldata.UbahStatusRequest
 import com.example.risti.modeldata.Universitas
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -20,6 +23,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.PartMap
@@ -104,6 +108,22 @@ interface ApiService {
 
     @DELETE("karya/{id}")
     suspend fun hapusKarya(@Path("id") id: Int): ApiResponse<Unit>
+
+    // ------------------------------------------------------------------
+    // Review (REQ-37..41). Hanya untuk peran reviewer.
+    // ------------------------------------------------------------------
+
+    @GET("review/karya")
+    suspend fun karyaReview(
+        @Query("status") status: String? = null,
+        @Query("q") q: String? = null
+    ): ApiResponse<DaftarReview>
+
+    @PATCH("review/karya/{id}/status")
+    suspend fun ubahStatusReview(
+        @Path("id") id: Int,
+        @Body body: UbahStatusRequest
+    ): ApiResponse<HasilReview>
 }
 
 /**
