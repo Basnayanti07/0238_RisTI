@@ -11,4 +11,6 @@
     <string name="judul_data_master">Data Master</string>
     <string name="judul_pilihan">Pilihan</string>
     <string name="judul_detail">Detail Karya</string>
+    <string name="judul_unggah_karya">Unggah Karya</string>
+    <string name="judul_ubah_karya">Ubah Karya</string>
 </resources>
