@@ -1,9 +1,12 @@
 package com.example.risti.apiservice
 
 import com.example.risti.modeldata.ApiResponse
+import com.example.risti.modeldata.Karya
+import com.example.risti.modeldata.KaryaPilihan
 import com.example.risti.modeldata.LoginData
 import com.example.risti.modeldata.LoginRequest
 import com.example.risti.modeldata.Pengguna
+import com.example.risti.modeldata.Referensi
 import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
@@ -31,6 +34,27 @@ interface ApiService {
 
     @GET("universitas")
     suspend fun daftarUniversitas(@Query("q") q: String? = null): ApiResponse<List<Universitas>>
+
+    // ------------------------------------------------------------------
+    // Beranda (REQ-12..16). Parameter bernilai null tidak ikut dikirim.
+    // ------------------------------------------------------------------
+
+    @GET("karya")
+    suspend fun daftarKarya(
+        @Query("q") q: String? = null,
+        @Query("universitas") universitasId: Int? = null,
+        @Query("jenis") jenisId: Int? = null,
+        @Query("kategori") kategoriId: Int? = null
+    ): ApiResponse<List<Karya>>
+
+    @GET("karya-pilihan")
+    suspend fun karyaPilihan(): ApiResponse<List<KaryaPilihan>>
+
+    @GET("kategori")
+    suspend fun daftarKategori(): ApiResponse<List<Referensi>>
+
+    @GET("jenis-karya")
+    suspend fun daftarJenisKarya(): ApiResponse<List<Referensi>>
 }
 
 /**
