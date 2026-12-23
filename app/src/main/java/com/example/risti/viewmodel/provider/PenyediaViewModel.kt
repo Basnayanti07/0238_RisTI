@@ -12,7 +12,9 @@ import com.example.risti.viewmodel.DetailViewModel
 import com.example.risti.viewmodel.FormKaryaViewModel
 import com.example.risti.viewmodel.KaryaSayaViewModel
 import com.example.risti.viewmodel.LoginViewModel
+import com.example.risti.viewmodel.PdfViewModel
 import com.example.risti.viewmodel.RegisterViewModel
+import com.example.risti.viewmodel.ReviewViewModel
 import com.example.risti.viewmodel.SplashViewModel
 
 /** Pembuat semua ViewModel (pola praktikum). Satu initializer per ViewModel. */
@@ -41,6 +43,13 @@ object PenyediaViewModel {
             FormKaryaViewModel(
                 createSavedStateHandle(),
                 aplikasiRisTI().container.repositoriKarya
+            )
+        }
+        initializer { ReviewViewModel(aplikasiRisTI().container.repositoriReview) }
+        initializer {
+            PdfViewModel(
+                createSavedStateHandle(),
+                aplikasiRisTI().container.repositoriReview
             )
         }
     }
