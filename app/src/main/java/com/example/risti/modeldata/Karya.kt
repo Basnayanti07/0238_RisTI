@@ -23,7 +23,9 @@ data class Karya(
     val penulis: String? = null,
     val universitas: String? = null,
     @SerialName("universitas_singkatan") val universitasSingkatan: String? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    /** Hanya untuk mahasiswa di Detail: id koleksi jika karya sudah disimpan, null jika belum (REQ-30). */
+    @SerialName("koleksi_id") val koleksiId: Int? = null
 )
 
 /** Banner karya pilihan di Beranda (REQ-12). warna berupa hex, misalnya "#0B6B3A". */

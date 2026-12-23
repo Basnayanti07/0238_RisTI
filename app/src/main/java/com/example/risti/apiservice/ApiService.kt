@@ -4,8 +4,10 @@ import com.example.risti.modeldata.ApiResponse
 import com.example.risti.modeldata.DaftarReview
 import com.example.risti.modeldata.HasilReview
 import com.example.risti.modeldata.IdKarya
+import com.example.risti.modeldata.IdKoleksi
 import com.example.risti.modeldata.Karya
 import com.example.risti.modeldata.KaryaPilihan
+import com.example.risti.modeldata.Koleksi
 import com.example.risti.modeldata.LoginData
 import com.example.risti.modeldata.LoginRequest
 import com.example.risti.modeldata.Pengguna
@@ -13,6 +15,8 @@ import com.example.risti.modeldata.Referensi
 import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
+import com.example.risti.modeldata.SimpanKoleksiRequest
+import com.example.risti.modeldata.UbahCatatanRequest
 import com.example.risti.modeldata.UbahStatusRequest
 import com.example.risti.modeldata.Universitas
 import okhttp3.MultipartBody
@@ -25,6 +29,7 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.PartMap
 import retrofit2.http.Path
@@ -108,6 +113,25 @@ interface ApiService {
 
     @DELETE("karya/{id}")
     suspend fun hapusKarya(@Path("id") id: Int): ApiResponse<Unit>
+
+    // ------------------------------------------------------------------
+    // Koleksi (REQ-30..33). Hanya untuk mahasiswa.
+    // ------------------------------------------------------------------
+
+    @GET("koleksi")
+    suspend fun daftarKoleksi(@Query("q") q: String? = null): ApiResponse<List<Koleksi>>
+
+    @POST("koleksi")
+    suspend fun simpanKoleksi(@Body body: SimpanKoleksiRequest): ApiResponse<IdKoleksi>
+
+    @PUT("koleksi/{id}")
+    suspend fun ubahCatatanKoleksi(
+        @Path("id") id: Int,
+        @Body body: UbahCatatanRequest
+    ): ApiResponse<IdKoleksi>
+
+    @DELETE("koleksi/{id}")
+    suspend fun hapusKoleksi(@Path("id") id: Int): ApiResponse<Unit>
 
     // ------------------------------------------------------------------
     // Review (REQ-37..41). Hanya untuk peran reviewer.
