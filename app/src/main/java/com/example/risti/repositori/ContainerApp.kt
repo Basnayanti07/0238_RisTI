@@ -19,6 +19,7 @@ interface ContainerApp {
     val tokenManager: TokenManager
     val apiService: ApiService
     val repositoriAuth: RepositoriAuth
+    val repositoriKarya: RepositoriKarya
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -71,6 +72,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoriAuth: RepositoriAuth by lazy {
         JaringanRepositoriAuth(apiService, tokenManager)
+    }
+
+    override val repositoriKarya: RepositoriKarya by lazy {
+        JaringanRepositoriKarya(apiService)
     }
 }
 
