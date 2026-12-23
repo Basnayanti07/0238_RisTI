@@ -24,9 +24,9 @@ data class EntriRiwayat(
 )
 
 /**
- * Riwayat bacaan disimpan sebagai file JSON di penyimpanan internal aplikasi (SRS 2.5, 4.3):
- * data/data/com.example.risti/files/riwayat_bacaan_<idPengguna>.json
- * Satu file per akun, agar riwayat mahasiswa lain di perangkat yang sama tidak tercampur.
+ * Riwayat bacaan disimpan sebagai file riwayat.json di penyimpanan internal aplikasi,
+ * satu folder per akun (REQ-35): data/data/com.example.risti/files/akun_<idPengguna>/riwayat.json
+ * Dengan begitu riwayat mahasiswa lain di perangkat yang sama tidak tercampur.
  */
 class RiwayatBacaan(private val context: Context) {
 
@@ -36,7 +36,11 @@ class RiwayatBacaan(private val context: Context) {
     /** Mencegah dua penulisan file bersamaan. */
     private val kunci = Mutex()
 
-    private fun file(idPengguna: Int) = File(context.filesDir, "riwayat_bacaan_$idPengguna.json")
+    private fun file(idPengguna: Int): File {
+        val folder = File(context.filesDir, "akun_$idPengguna")
+        if (!folder.exists()) folder.mkdirs()
+        return File(folder, "riwayat.json")
+    }
 
     /** Riwayat terbaru di atas; kosong jika file belum ada atau rusak. */
     suspend fun daftar(idPengguna: Int): List<EntriRiwayat> = withContext(Dispatchers.IO) {
@@ -59,6 +63,13 @@ class RiwayatBacaan(private val context: Context) {
             )
             val baru = (listOf(entri) + baca(idPengguna).filterNot { it.idKarya == karya.id }).take(50)
             file(idPengguna).writeText(json.encodeToString(serializer, baru))
+        }
+    }
+
+    /** REQ-36: Bersihkan riwayat mengosongkan isi file riwayat.json. */
+    suspend fun bersihkan(idPengguna: Int) = withContext(Dispatchers.IO) {
+        kunci.withLock {
+            file(idPengguna).writeText(json.encodeToString(serializer, emptyList()))
         }
     }
 
