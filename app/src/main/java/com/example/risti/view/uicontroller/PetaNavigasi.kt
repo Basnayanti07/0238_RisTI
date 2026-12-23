@@ -38,8 +38,10 @@ import com.example.risti.view.HalamanBeranda
 import com.example.risti.view.HalamanDetail
 import com.example.risti.view.HalamanFormKarya
 import com.example.risti.view.HalamanKaryaSaya
+import com.example.risti.view.HalamanKoleksi
 import com.example.risti.view.HalamanLogin
 import com.example.risti.view.HalamanPdf
+import com.example.risti.view.HalamanProfil
 import com.example.risti.view.HalamanRegister
 import com.example.risti.view.HalamanReview
 import com.example.risti.view.HalamanSplash
@@ -230,9 +232,14 @@ fun HostNavigasi(
         ) {
             HalamanFormKarya(kembali = { navController.navigateUp() })
         }
-        composable(DestinasiKoleksi.route) { HalamanBelumTersedia(DestinasiKoleksi.titleRes) }
+        composable(DestinasiKoleksi.route) {
+            HalamanKoleksi(keDetail = { id -> navController.navigate("${DestinasiDetail.route}/$id") })
+        }
         composable(DestinasiProfil.route) {
-            HalamanBelumTersedia(DestinasiProfil.titleRes, onKeluar = onKeluar)
+            HalamanProfil(
+                keDetail = { id -> navController.navigate("${DestinasiDetail.route}/$id") },
+                onKeluar = onKeluar
+            )
         }
 
         // Reviewer
