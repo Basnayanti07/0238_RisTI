@@ -9,6 +9,8 @@ import com.example.risti.repositori.AplikasiRisTI
 import com.example.risti.viewmodel.AplikasiViewModel
 import com.example.risti.viewmodel.BerandaViewModel
 import com.example.risti.viewmodel.DetailViewModel
+import com.example.risti.viewmodel.FormKaryaViewModel
+import com.example.risti.viewmodel.KaryaSayaViewModel
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.SplashViewModel
@@ -32,6 +34,13 @@ object PenyediaViewModel {
                 aplikasiRisTI().container.repositoriKarya,
                 aplikasiRisTI().container.repositoriAuth,
                 aplikasiRisTI().container.riwayatBacaan
+            )
+        }
+        initializer { KaryaSayaViewModel(aplikasiRisTI().container.repositoriKarya) }
+        initializer {
+            FormKaryaViewModel(
+                createSavedStateHandle(),
+                aplikasiRisTI().container.repositoriKarya
             )
         }
     }
