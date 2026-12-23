@@ -1,12 +1,14 @@
 package com.example.risti.viewmodel.provider
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.risti.repositori.AplikasiRisTI
 import com.example.risti.viewmodel.AplikasiViewModel
 import com.example.risti.viewmodel.BerandaViewModel
+import com.example.risti.viewmodel.DetailViewModel
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.SplashViewModel
@@ -22,6 +24,14 @@ object PenyediaViewModel {
             BerandaViewModel(
                 aplikasiRisTI().container.repositoriKarya,
                 aplikasiRisTI().container.repositoriAuth
+            )
+        }
+        initializer {
+            DetailViewModel(
+                createSavedStateHandle(),
+                aplikasiRisTI().container.repositoriKarya,
+                aplikasiRisTI().container.repositoriAuth,
+                aplikasiRisTI().container.riwayatBacaan
             )
         }
     }
