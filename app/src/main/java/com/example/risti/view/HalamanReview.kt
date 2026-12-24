@@ -58,6 +58,7 @@ import com.example.risti.modeldata.Karya
 import com.example.risti.ui.theme.DitolakLatar
 import com.example.risti.ui.theme.DitolakTeks
 import com.example.risti.view.komponen.BadgeStatus
+import com.example.risti.view.komponen.IkonJenis
 import com.example.risti.view.komponen.LabelKecil
 import com.example.risti.view.route.DestinasiReview
 import com.example.risti.viewmodel.DAFTAR_STATUS_REVIEW
@@ -225,15 +226,24 @@ private fun KartuReview(
                 LabelKecil(karya.jenis)
                 LabelKecil(karya.kategori)
             }
-            Text(
-                text = karya.judul,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = "Tahun ${karya.tahun}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // SRS 4.1: ikon sesuai jenis karya; nama penulis tetap tidak ditampilkan (BR-13).
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IkonJenis(karya.jenis)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = karya.judul,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = "Tahun ${karya.tahun}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             Text(
                 text = karya.abstrak,
                 style = MaterialTheme.typography.bodyMedium,

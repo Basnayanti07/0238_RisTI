@@ -52,6 +52,7 @@ import com.example.risti.modeldata.Karya
 import com.example.risti.ui.theme.DitolakLatar
 import com.example.risti.ui.theme.DitolakTeks
 import com.example.risti.view.komponen.BadgeStatus
+import com.example.risti.view.komponen.IkonJenis
 import com.example.risti.view.route.DestinasiKaryaSaya
 import com.example.risti.viewmodel.KaryaSayaViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
@@ -196,6 +197,8 @@ private fun KartuKaryaSaya(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // SRS 4.1: ikon sesuai jenis karya.
+                IkonJenis(karya.jenis, Modifier.padding(end = 12.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp)

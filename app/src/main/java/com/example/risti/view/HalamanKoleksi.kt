@@ -56,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.modeldata.Koleksi
 import com.example.risti.ui.theme.HijauMuda
 import com.example.risti.ui.theme.HijauTua
+import com.example.risti.view.komponen.IkonJenis
 import com.example.risti.view.komponen.labelAsal
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.viewmodel.KoleksiViewModel
@@ -205,6 +206,8 @@ private fun KartuKoleksi(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // SRS 4.1: ikon sesuai jenis karya.
+                IkonJenis(item.jenis, Modifier.padding(end = 12.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
