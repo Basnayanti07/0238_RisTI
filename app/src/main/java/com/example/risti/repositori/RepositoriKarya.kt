@@ -1,11 +1,7 @@
 package com.example.risti.repositori
 
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import com.example.risti.apiservice.ApiService
 import com.example.risti.modeldata.FormKarya
 import com.example.risti.modeldata.Karya
@@ -36,7 +32,7 @@ interface RepositoriKarya {
 
     suspend fun detailKarya(id: Int): Karya
 
-    /** Mengunduh PDF ke penyimpanan perangkat; mengembalikan lokasi untuk ditampilkan. */
+    /** Mengunduh PDF ke filesDir aplikasi (SRS 2.5); mengembalikan lokasi untuk ditampilkan. */
     suspend fun unduhPdf(id: Int, judul: String): String
 
     suspend fun karyaSaya(q: String? = null): List<Karya>
@@ -78,7 +74,8 @@ class JaringanRepositoriKarya(
     }
 
     /**
-     * REQ-19: menyimpan PDF ke folder Download/RisTI di perangkat.
+     * REQ-19: menyimpan PDF ke penyimpanan lokal perangkat, yaitu folder files/unduhan
+     * di filesDir aplikasi (SRS 2.5 Penyimpanan lokal).
      * Nama file dari judul (bukan nama penulis), sama seperti nama dari server.
      */
     override suspend fun unduhPdf(id: Int, judul: String): String {
@@ -129,32 +126,16 @@ class JaringanRepositoriKarya(
         )
     }
 
+    /** Folder filesDir/unduhan dibuat sekali; file dengan judul sama ditimpa versi terbaru. */
     private fun simpanPdf(body: ResponseBody, nama: String): String {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android 10 ke atas: folder Download umum lewat MediaStore, tanpa izin tambahan.
-            val resolver = context.contentResolver
-            val data = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, nama)
-                put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
-                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/RisTI")
-                put(MediaStore.Downloads.IS_PENDING, 1)
-            }
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, data)
-                ?: throw IOException("File PDF gagal dibuat")
-            resolver.openOutputStream(uri)?.use { keluar -> body.byteStream().copyTo(keluar) }
-                ?: throw IOException("File PDF gagal ditulis")
-            // Tandai selesai agar file terlihat di aplikasi Files.
-            data.clear()
-            data.put(MediaStore.Downloads.IS_PENDING, 0)
-            resolver.update(uri, data, null, null)
-            return "Download/RisTI/$nama"
-        }
-
-        // Android 7 sampai 9: folder Download milik aplikasi, juga tanpa izin tambahan.
-        val folder = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-            ?: throw IOException("Penyimpanan tidak tersedia")
+        val folder = File(context.filesDir, FOLDER_UNDUHAN)
+        if (!folder.exists() && !folder.mkdirs()) throw IOException("Folder unduhan gagal dibuat")
         val file = File(folder, nama)
         file.outputStream().use { keluar -> body.byteStream().copyTo(keluar) }
-        return file.absolutePath
+        return "files/$FOLDER_UNDUHAN/$nama"
+    }
+
+    private companion object {
+        const val FOLDER_UNDUHAN = "unduhan"
     }
 }

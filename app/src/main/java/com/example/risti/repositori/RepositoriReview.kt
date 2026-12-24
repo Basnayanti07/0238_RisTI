@@ -38,7 +38,7 @@ class JaringanRepositoriReview(
         apiService.ubahStatusReview(id, UbahStatusRequest(status = "Ditolak", alasan = alasan)).message
 
     /**
-     * Berbeda dengan Unduh PDF di Detail (folder Download), file di sini disimpan di cache
+     * Berbeda dengan Unduh PDF di Detail (filesDir/unduhan), file di sini disimpan di cache
      * aplikasi: hanya untuk dibaca reviewer, tidak terlihat di aplikasi Files, dan boleh
      * dihapus Android kapan saja.
      */
