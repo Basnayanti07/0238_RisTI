@@ -56,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.modeldata.Koleksi
 import com.example.risti.ui.theme.HijauMuda
 import com.example.risti.ui.theme.HijauTua
+import com.example.risti.view.komponen.labelAsal
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.viewmodel.KoleksiViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
@@ -215,7 +216,7 @@ private fun KartuKoleksi(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${item.penulis} · ${item.universitas} · ${item.tahun}",
+                        text = "${item.penulis} · ${labelAsal(item.universitas)} · ${item.tahun}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

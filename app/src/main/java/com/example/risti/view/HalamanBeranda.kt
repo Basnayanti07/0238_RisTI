@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.modeldata.KaryaPilihan
 import com.example.risti.ui.theme.warnaBannerDariHex
 import com.example.risti.view.komponen.KartuKarya
+import com.example.risti.view.komponen.labelAsal
 import com.example.risti.viewmodel.BerandaViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
@@ -276,7 +277,7 @@ private fun BannerPilihan(daftar: List<KaryaPilihan>, onKlik: (Int) -> Unit) {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${pilihan.penulis} · ${pilihan.universitas} · ${pilihan.tahun}",
+                        text = "${pilihan.penulis} · ${labelAsal(pilihan.universitas)} · ${pilihan.tahun}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )

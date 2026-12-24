@@ -20,8 +20,8 @@ import com.example.risti.ui.theme.HijauMuda
 import com.example.risti.ui.theme.HijauTua
 
 /**
- * Kartu satu karya untuk Beranda (dan nanti Koleksi).
- * REQ-14: memuat nama penulis, asal universitas, dan tahun, misalnya "Rina · UMY · 2026".
+ * Kartu satu karya untuk Beranda.
+ * REQ-14: memuat nama penulis, asal universitas, dan tahun, misalnya "Rina · TI UMY · 2026".
  */
 @Composable
 fun KartuKarya(
@@ -48,7 +48,7 @@ fun KartuKarya(
             Text(
                 text = listOfNotNull(
                     karya.penulis,
-                    karya.universitasSingkatan ?: karya.universitas,
+                    karya.universitasSingkatan?.let(::labelAsal) ?: karya.universitas,
                     karya.tahun.toString()
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -61,6 +61,12 @@ fun KartuKarya(
         }
     }
 }
+
+/**
+ * REQ-14: asal penulis ditulis bersama program studinya, misalnya "TI UMY",
+ * karena seluruh karya RisTI berasal dari Program Studi Teknologi Informasi.
+ */
+fun labelAsal(singkatanUniversitas: String): String = "TI $singkatanUniversitas"
 
 /** Label kecil berlatar hijau muda untuk jenis karya dan kategori. */
 @Composable

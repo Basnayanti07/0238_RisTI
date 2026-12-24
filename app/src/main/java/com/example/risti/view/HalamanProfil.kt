@@ -47,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.local.EntriRiwayat
 import com.example.risti.ui.theme.HijauMuda
 import com.example.risti.ui.theme.HijauTua
+import com.example.risti.view.komponen.labelAsal
 import com.example.risti.view.route.DestinasiProfil
 import com.example.risti.viewmodel.ProfilViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
@@ -210,7 +211,7 @@ private fun BarisRiwayat(entri: EntriRiwayat, onKlik: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${entri.penulis} · ${entri.universitas} · ${entri.tahun}",
+                text = "${entri.penulis} · ${labelAsal(entri.universitas)} · ${entri.tahun}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
