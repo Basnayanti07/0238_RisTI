@@ -217,8 +217,7 @@ fun HostNavigasi(
                 keUnggah = { navController.navigate(DestinasiFormKarya.route) },
                 keUbah = { id ->
                     navController.navigate("${DestinasiFormKarya.route}?${DestinasiFormKarya.idKaryaArg}=$id")
-                },
-                keDetail = { id -> navController.navigate("${DestinasiDetail.route}/$id") }
+                }
             )
         }
         composable(

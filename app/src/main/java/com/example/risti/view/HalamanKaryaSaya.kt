@@ -65,7 +65,6 @@ import com.example.risti.viewmodel.provider.PenyediaViewModel
 fun HalamanKaryaSaya(
     keUnggah: () -> Unit,
     keUbah: (idKarya: Int) -> Unit,
-    keDetail: (idKarya: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: KaryaSayaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -170,7 +169,6 @@ fun HalamanKaryaSaya(
                 else -> items(uiState.karya, key = { it.id }) { karya ->
                     KartuKaryaSaya(
                         karya = karya,
-                        onKlik = { keDetail(karya.id) },
                         onUbah = { keUbah(karya.id) },
                         onHapus = { viewModel.mintaHapus(karya) }
                     )
@@ -183,12 +181,12 @@ fun HalamanKaryaSaya(
 @Composable
 private fun KartuKaryaSaya(
     karya: Karya,
-    onKlik: () -> Unit,
     onUbah: () -> Unit,
     onHapus: () -> Unit
 ) {
+    // SRS 3.6.1: Detail dibuka dari Beranda, banner, Koleksi, atau Riwayat, jadi kartu ini tidak
+    // dapat ditekan. Karya sendiri dikelola lewat tombol Ubah dan Hapus.
     Card(
-        onClick = onKlik,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
