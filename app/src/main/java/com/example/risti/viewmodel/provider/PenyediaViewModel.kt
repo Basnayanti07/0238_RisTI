@@ -42,12 +42,7 @@ object PenyediaViewModel {
             )
         }
         initializer { KaryaSayaViewModel(aplikasiRisTI().container.repositoriKarya) }
-        initializer {
-            FormKaryaViewModel(
-                createSavedStateHandle(),
-                aplikasiRisTI().container.repositoriKarya
-            )
-        }
+        initializer { FormKaryaViewModel(aplikasiRisTI().container.repositoriKarya) }
         initializer { ReviewViewModel(aplikasiRisTI().container.repositoriReview) }
         initializer { KoleksiViewModel(aplikasiRisTI().container.repositoriKoleksi) }
         initializer {

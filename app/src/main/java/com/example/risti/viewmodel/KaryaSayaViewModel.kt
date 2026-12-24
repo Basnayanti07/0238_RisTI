@@ -23,6 +23,10 @@ data class KaryaSayaUiState(
     /** Karya yang sedang ditanyakan di dialog Hapus data; null jika dialog tertutup. */
     val karyaAkanDihapus: Karya? = null,
     val sedangMenghapus: Boolean = false,
+    /** Bottom sheet form unggah atau ubah karya sedang terbuka (SRS 4.1). */
+    val formTerbuka: Boolean = false,
+    /** id karya yang diubah di bottom sheet; null berarti unggah karya baru. */
+    val idKaryaDiubah: Int? = null,
     /** Pesan sekali tampil untuk snackbar. */
     val pesanInfo: String? = null
 )
@@ -34,10 +38,7 @@ class KaryaSayaViewModel(private val repositoriKarya: RepositoriKarya) : ViewMod
 
     private var jobMuat: Job? = null
 
-    /**
-     * Dipanggil setiap halaman tampil (termasuk setelah kembali dari form),
-     * agar status dan perubahan terbaru langsung terlihat.
-     */
+    /** Dipanggil setiap halaman tampil, agar status dan perubahan terbaru langsung terlihat. */
     fun muat() {
         jalankan(jeda = 0L)
     }
@@ -63,6 +64,28 @@ class KaryaSayaViewModel(private val repositoriKarya: RepositoriKarya) : ViewMod
             }
         }
     }
+
+    // ---------------- REQ-23, REQ-27: form unggah dan ubah di bottom sheet ----------------
+
+    fun bukaUnggah() {
+        _uiState.update { it.copy(formTerbuka = true, idKaryaDiubah = null) }
+    }
+
+    fun bukaUbah(karya: Karya) {
+        _uiState.update { it.copy(formTerbuka = true, idKaryaDiubah = karya.id) }
+    }
+
+    fun tutupForm() {
+        _uiState.update { it.copy(formTerbuka = false, idKaryaDiubah = null) }
+    }
+
+    /** Unggah atau ubah berhasil: tutup bottom sheet, tampilkan pesan server, dan muat ulang daftar. */
+    fun formTersimpan(pesan: String) {
+        _uiState.update { it.copy(formTerbuka = false, idKaryaDiubah = null, pesanInfo = pesan) }
+        muat()
+    }
+
+    // ---------------- REQ-28: hapus setelah konfirmasi ----------------
 
     /** REQ-28: buka dialog konfirmasi Hapus data. */
     fun mintaHapus(karya: Karya) {

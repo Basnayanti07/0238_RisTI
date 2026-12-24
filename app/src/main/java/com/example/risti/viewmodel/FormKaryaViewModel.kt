@@ -1,14 +1,14 @@
 package com.example.risti.viewmodel
 
 import android.net.Uri
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.risti.apiservice.pesanError
 import com.example.risti.modeldata.FormKarya
 import com.example.risti.modeldata.Referensi
 import com.example.risti.repositori.RepositoriKarya
-import com.example.risti.view.route.DestinasiFormKarya
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +19,7 @@ import java.util.Calendar
 /** Batas ukuran PDF: 10 MB (REQ-23, SRS 5.1). */
 private const val UKURAN_MAKS_PDF = 10L * 1024 * 1024
 
-/** Seluruh state form unggah dan ubah karya. */
+/** Seluruh state bottom sheet form unggah dan ubah karya (SRS 4.1). */
 data class FormKaryaUiState(
     val modeUbah: Boolean = false,
     val judul: String = "",
@@ -40,38 +40,45 @@ data class FormKaryaUiState(
     val errorBerkas: String? = null,
     val sedangMemuat: Boolean = true,
     val sedangMenyimpan: Boolean = false,
-    /** Pesan error dari server untuk snackbar. */
+    /** Pesan gagal dari server, ditampilkan di dalam bottom sheet. */
     val pesanError: String? = null,
-    /** Diisi pesan berhasil dari server; halaman lalu kembali ke Karya Saya. */
+    /** Diisi pesan berhasil dari server; bottom sheet lalu ditutup oleh halaman Karya Saya. */
     val pesanBerhasil: String? = null
 )
 
-class FormKaryaViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val repositoriKarya: RepositoriKarya
-) : ViewModel() {
+class FormKaryaViewModel(private val repositoriKarya: RepositoriKarya) : ViewModel() {
 
-    private val idKarya: Int =
-        savedStateHandle.get<Int>(DestinasiFormKarya.idKaryaArg) ?: DestinasiFormKarya.TANPA_ID
+    /** id karya yang diubah; null berarti form unggah karya baru. */
+    private var idKarya: Int? = null
 
-    private val _uiState = MutableStateFlow(FormKaryaUiState(modeUbah = idKarya > 0))
+    private val _uiState = MutableStateFlow(FormKaryaUiState())
     val uiState: StateFlow<FormKaryaUiState> = _uiState.asStateFlow()
 
-    init {
+    private var jobMuat: Job? = null
+
+    /**
+     * Dipanggil setiap bottom sheet dibuka. Form dikosongkan dulu, karena ViewModel yang sama
+     * dipakai ulang selama halaman Karya Saya masih terbuka.
+     */
+    fun buka(id: Int?) {
+        idKarya = id
+        _uiState.value = FormKaryaUiState(modeUbah = id != null)
         muatAwal()
     }
 
     /** Memuat pilihan kategori dan jenis; pada mode ubah sekaligus mengisi form dengan data lama. */
     fun muatAwal() {
-        viewModelScope.launch {
+        val id = idKarya
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
             _uiState.update { it.copy(sedangMemuat = true, pesanError = null) }
             try {
                 val kategori = repositoriKarya.daftarKategori()
                 val jenis = repositoriKarya.daftarJenisKarya()
                 _uiState.update { it.copy(daftarKategori = kategori, daftarJenis = jenis) }
 
-                if (idKarya > 0) {
-                    val karya = repositoriKarya.detailKarya(idKarya)
+                if (id != null) {
+                    val karya = repositoriKarya.detailKarya(id)
                     _uiState.update {
                         it.copy(
                             judul = karya.judul,
@@ -83,6 +90,8 @@ class FormKaryaViewModel(
                     }
                 }
                 _uiState.update { it.copy(sedangMemuat = false) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(sedangMemuat = false, pesanError = pesanError(e)) }
             }
@@ -116,8 +125,9 @@ class FormKaryaViewModel(
         }
     }
 
-    fun pesanSudahDitampilkan() {
-        _uiState.update { it.copy(pesanError = null) }
+    /** Pesan berhasil sudah diteruskan ke halaman Karya Saya. */
+    fun berhasilSudahDiteruskan() {
+        _uiState.update { it.copy(pesanBerhasil = null) }
     }
 
     /** REQ-23: semua field wajib; file PDF wajib saat unggah dan opsional saat ubah (REQ-27). */
@@ -159,11 +169,12 @@ class FormKaryaViewModel(
             jenisId = s.jenis!!.id
         )
 
+        val id = idKarya
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenyimpan = true) }
+            _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null) }
             try {
-                val pesan = if (s.modeUbah) {
-                    repositoriKarya.ubahKarya(idKarya, form, s.berkas)
+                val pesan = if (id != null) {
+                    repositoriKarya.ubahKarya(id, form, s.berkas)
                 } else {
                     repositoriKarya.unggahKarya(form, s.berkas!!)
                 }

@@ -3,16 +3,16 @@ package com.example.risti.view
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -20,8 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -32,13 +32,11 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,21 +61,27 @@ import com.example.risti.viewmodel.FormKaryaViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
- * Form unggah dan ubah karya (REQ-23, REQ-27): judul, abstrak, tahun, kategori, jenis karya,
- * dan file PDF. Reviewer tidak dipilih di sini karena ditentukan server (BR-12).
+ * Form unggah dan ubah karya (REQ-23, REQ-27) sebagai bottom sheet di halaman Karya Saya (SRS 4.1):
+ * judul, abstrak, tahun, kategori, jenis karya, dan file PDF.
+ * Reviewer tidak dipilih di sini karena ditentukan server (BR-12).
+ *
+ * idKarya null berarti unggah karya baru; berisi id berarti mengubah karya tersebut.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HalamanFormKarya(
-    kembali: () -> Unit,
-    modifier: Modifier = Modifier,
+fun SheetFormKarya(
+    idKarya: Int?,
+    onTutup: () -> Unit,
+    onTersimpan: (pesan: String) -> Unit,
     viewModel: FormKaryaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    // REQ-23: pemilih file hanya menampilkan dokumen PDF.
+    // Form dikosongkan atau diisi data lama setiap bottom sheet dibuka.
+    LaunchedEffect(idKarya) { viewModel.buka(idKarya) }
+
+    // REQ-23: pemilih file hanya menampilkan dokumen PDF (Activity Result API, SRS 4.3).
     val pemilihPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val (nama, ukuran) = infoBerkas(context, uri)
@@ -85,54 +89,57 @@ fun HalamanFormKarya(
         }
     }
 
-    // Berhasil: Toast tetap terlihat setelah halaman kembali ke Karya Saya.
+    // Berhasil: pesan server diteruskan ke Karya Saya, yang menutup bottom sheet dan memuat ulang daftar.
     LaunchedEffect(uiState.pesanBerhasil) {
         uiState.pesanBerhasil?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
-            kembali()
-        }
-    }
-    LaunchedEffect(uiState.pesanError) {
-        uiState.pesanError?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.pesanSudahDitampilkan()
+            viewModel.berhasilSudahDiteruskan()
+            onTersimpan(it)
         }
     }
 
-    val judulHalaman = if (uiState.modeUbah) R.string.judul_ubah_karya else R.string.judul_unggah_karya
-
-    Scaffold(
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(judulHalaman)) },
-                navigationIcon = {
-                    IconButton(onClick = kembali) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        if (uiState.sedangMemuat) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator() }
-            return@Scaffold
-        }
-
+    ModalBottomSheet(
+        onDismissRequest = { if (!uiState.sedangMenyimpan) onTutup() },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+                .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(if (uiState.modeUbah) R.string.judul_ubah_karya else R.string.judul_unggah_karya),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onTutup, enabled = !uiState.sedangMenyimpan) {
+                    Icon(Icons.Filled.Close, contentDescription = "Tutup")
+                }
+            }
+
+            // Pesan gagal dari server, misalnya "Belum ada reviewer di universitas" (REQ-25).
+            uiState.pesanError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+
+            if (uiState.sedangMemuat) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) { CircularProgressIndicator() }
+                return@Column
+            }
+
             OutlinedTextField(
                 value = uiState.judul,
                 onValueChange = viewModel::ubahJudul,

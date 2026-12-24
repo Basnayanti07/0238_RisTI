@@ -59,21 +59,29 @@ import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
  * Karya Saya (SRS 3.7): daftar karya milik mahasiswa beserta status (REQ-22),
- * pencarian judul (REQ-29), tombol Unggah, Ubah, dan Hapus dengan dialog (REQ-28).
+ * pencarian judul (REQ-29), tombol Unggah dan Ubah yang membuka form di bottom sheet
+ * (REQ-23, REQ-27, SRS 4.1), serta Hapus dengan dialog (REQ-28).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HalamanKaryaSaya(
-    keUnggah: () -> Unit,
-    keUbah: (idKarya: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: KaryaSayaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Muat setiap kali halaman tampil, termasuk setelah kembali dari form unggah/ubah.
+    // Muat setiap kali halaman tampil, agar status terbaru dari reviewer langsung terlihat.
     LaunchedEffect(Unit) { viewModel.muat() }
+
+    // REQ-23, REQ-27, SRS 4.1: form unggah dan ubah karya sebagai bottom sheet.
+    if (uiState.formTerbuka) {
+        SheetFormKarya(
+            idKarya = uiState.idKaryaDiubah,
+            onTutup = viewModel::tutupForm,
+            onTersimpan = viewModel::formTersimpan
+        )
+    }
 
     LaunchedEffect(uiState.pesanInfo) {
         uiState.pesanInfo?.let {
@@ -109,7 +117,7 @@ fun HalamanKaryaSaya(
         topBar = { TopAppBar(title = { Text(stringResource(DestinasiKaryaSaya.titleRes)) }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = keUnggah,
+                onClick = viewModel::bukaUnggah,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("Unggah") }
             )
@@ -170,7 +178,7 @@ fun HalamanKaryaSaya(
                 else -> items(uiState.karya, key = { it.id }) { karya ->
                     KartuKaryaSaya(
                         karya = karya,
-                        onUbah = { keUbah(karya.id) },
+                        onUbah = { viewModel.bukaUbah(karya) },
                         onHapus = { viewModel.mintaHapus(karya) }
                     )
                 }
