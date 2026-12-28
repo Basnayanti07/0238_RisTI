@@ -2,9 +2,7 @@ package com.example.risti.view
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,12 +14,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.view.komponen.DaftarKelola
 import com.example.risti.view.komponen.DialogHapusData
 import com.example.risti.view.komponen.KartuData
+import com.example.risti.view.komponen.KolomForm
 import com.example.risti.view.komponen.PESAN_KOSONG
 import com.example.risti.view.komponen.PESAN_TIDAK_DITEMUKAN
 import com.example.risti.view.komponen.SheetFormData
 import com.example.risti.view.komponen.TampilkanPesan
 import com.example.risti.viewmodel.PANJANG_KODE_PT
 import com.example.risti.viewmodel.UniversitasAdminViewModel
+import com.example.risti.viewmodel.Validasi
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
@@ -42,45 +42,50 @@ fun TabUniversitas(
     uiState.form?.let { form ->
         SheetFormData(
             judul = if (uiState.idDiubah == null) "Tambah universitas" else "Ubah universitas",
-            error = uiState.errorForm,
+            error = uiState.errorUmum,
             sedangMenyimpan = uiState.sedangMenyimpan,
             onSimpan = viewModel::simpan,
-            onBatal = viewModel::tutupForm
+            onBatal = viewModel::tutupForm,
+            bisaSimpan = uiState.adaPerubahan
         ) {
-            OutlinedTextField(
+            KolomForm(
                 value = form.kodePt,
                 // Hanya angka, maksimal 6 digit (kode PT PDDikti).
                 onValueChange = { teks ->
-                    val angka = teks.filter { it in '0'..'9' }.take(PANJANG_KODE_PT)
-                    viewModel.ubahForm(form.copy(kodePt = angka))
+                    viewModel.ubahForm(form.copy(kodePt = teks.filter { it in '0'..'9' }.take(PANJANG_KODE_PT)))
                 },
-                label = { Text("Kode PT") },
-                supportingText = { Text("6 digit sesuai PDDikti") },
-                singleLine = true,
+                label = "Kode PT",
+                error = uiState.errorKolom(UniversitasAdminViewModel.KOLOM_KODE_PT),
+                teksBantuan = "6 digit sesuai PDDikti",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            KolomForm(
                 value = form.nama,
                 onValueChange = { viewModel.ubahForm(form.copy(nama = it)) },
-                label = { Text("Nama") },
-                singleLine = true,
+                label = "Nama",
+                error = uiState.errorKolom(UniversitasAdminViewModel.KOLOM_NAMA),
+                maks = Validasi.MAKS_NAMA_UNIVERSITAS,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            KolomForm(
                 value = form.singkatan,
-                onValueChange = { viewModel.ubahForm(form.copy(singkatan = it)) },
-                label = { Text("Singkatan") },
-                singleLine = true,
+                // Singkatan tanpa spasi dan selalu huruf besar, contoh UMY.
+                onValueChange = { viewModel.ubahForm(form.copy(singkatan = it.replace(" ", "").uppercase())) },
+                label = "Singkatan",
+                error = uiState.errorKolom(UniversitasAdminViewModel.KOLOM_SINGKATAN),
+                teksBantuan = "Contoh UMY",
+                maks = Validasi.MAKS_SINGKATAN,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            KolomForm(
                 value = form.kota,
                 onValueChange = { viewModel.ubahForm(form.copy(kota = it)) },
-                label = { Text("Kota") },
-                singleLine = true,
+                label = "Kota",
+                error = uiState.errorKolom(UniversitasAdminViewModel.KOLOM_KOTA),
+                maks = Validasi.MAKS_KOTA,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth()
             )
