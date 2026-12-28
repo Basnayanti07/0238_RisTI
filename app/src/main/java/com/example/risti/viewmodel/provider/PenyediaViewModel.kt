@@ -8,16 +8,22 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.risti.repositori.AplikasiRisTI
 import com.example.risti.viewmodel.AplikasiViewModel
 import com.example.risti.viewmodel.BerandaViewModel
+import com.example.risti.viewmodel.DashboardViewModel
 import com.example.risti.viewmodel.DetailViewModel
 import com.example.risti.viewmodel.FormKaryaViewModel
+import com.example.risti.viewmodel.JenisKaryaAdminViewModel
+import com.example.risti.viewmodel.KaryaPilihanAdminViewModel
 import com.example.risti.viewmodel.KaryaSayaViewModel
+import com.example.risti.viewmodel.KategoriAdminViewModel
 import com.example.risti.viewmodel.KoleksiViewModel
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.PdfViewModel
 import com.example.risti.viewmodel.ProfilViewModel
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.ReviewViewModel
+import com.example.risti.viewmodel.ReviewerAdminViewModel
 import com.example.risti.viewmodel.SplashViewModel
+import com.example.risti.viewmodel.UniversitasAdminViewModel
 
 /** Pembuat semua ViewModel (pola praktikum). Satu initializer per ViewModel. */
 object PenyediaViewModel {
@@ -57,6 +63,19 @@ object PenyediaViewModel {
                 aplikasiRisTI().container.repositoriReview
             )
         }
+
+        // Admin
+        initializer {
+            DashboardViewModel(
+                aplikasiRisTI().container.repositoriAdmin,
+                aplikasiRisTI().container.repositoriAuth
+            )
+        }
+        initializer { UniversitasAdminViewModel(aplikasiRisTI().container.repositoriAdmin) }
+        initializer { ReviewerAdminViewModel(aplikasiRisTI().container.repositoriAdmin) }
+        initializer { KategoriAdminViewModel(aplikasiRisTI().container.repositoriAdmin) }
+        initializer { JenisKaryaAdminViewModel(aplikasiRisTI().container.repositoriAdmin) }
+        initializer { KaryaPilihanAdminViewModel(aplikasiRisTI().container.repositoriAdmin) }
     }
 }
 
