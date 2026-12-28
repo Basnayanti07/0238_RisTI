@@ -2,9 +2,7 @@ package com.example.risti.view
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,6 +14,7 @@ import com.example.risti.modeldata.ReferensiAdmin
 import com.example.risti.view.komponen.DaftarKelola
 import com.example.risti.view.komponen.DialogHapusData
 import com.example.risti.view.komponen.KartuData
+import com.example.risti.view.komponen.KolomForm
 import com.example.risti.view.komponen.PESAN_KOSONG
 import com.example.risti.view.komponen.PESAN_TIDAK_DITEMUKAN
 import com.example.risti.view.komponen.SheetFormData
@@ -80,16 +79,19 @@ private fun TabReferensi(
     uiState.form?.let { nama ->
         SheetFormData(
             judul = if (uiState.idDiubah == null) "Tambah $namaData" else "Ubah $namaData",
-            error = uiState.errorForm,
+            error = uiState.errorUmum,
             sedangMenyimpan = uiState.sedangMenyimpan,
             onSimpan = viewModel::simpan,
-            onBatal = viewModel::tutupForm
+            onBatal = viewModel::tutupForm,
+            bisaSimpan = uiState.adaPerubahan
         ) {
-            OutlinedTextField(
+            KolomForm(
                 value = nama,
                 onValueChange = viewModel::ubahForm,
-                label = { Text("Nama") },
-                singleLine = true,
+                label = "Nama",
+                error = uiState.errorKolom(ReferensiAdminViewModel.KOLOM_NAMA),
+                teksBantuan = "Hanya huruf, minimal 3 huruf",
+                maks = viewModel.maksNama,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth()
             )

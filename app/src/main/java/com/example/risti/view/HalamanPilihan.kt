@@ -17,7 +17,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,6 +42,7 @@ import com.example.risti.ui.theme.MenungguTeks
 import com.example.risti.ui.theme.warnaBannerDariHex
 import com.example.risti.view.komponen.DaftarKelola
 import com.example.risti.view.komponen.DialogHapusData
+import com.example.risti.view.komponen.KolomForm
 import com.example.risti.view.komponen.PESAN_TIDAK_DITEMUKAN
 import com.example.risti.view.komponen.PilihanDropdown
 import com.example.risti.view.komponen.SheetFormData
@@ -50,6 +50,7 @@ import com.example.risti.view.komponen.TampilkanPesan
 import com.example.risti.view.komponen.TombolUbahHapus
 import com.example.risti.view.komponen.labelAsal
 import com.example.risti.viewmodel.KaryaPilihanAdminViewModel
+import com.example.risti.viewmodel.Validasi
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
@@ -78,10 +79,11 @@ fun HalamanPilihan(
         )
         SheetFormData(
             judul = if (uiState.idDiubah == null) "Tambah karya pilihan" else "Ubah karya pilihan",
-            error = uiState.errorForm,
+            error = uiState.errorUmum,
             sedangMenyimpan = uiState.sedangMenyimpan,
             onSimpan = viewModel::simpan,
-            onBatal = viewModel::tutupForm
+            onBatal = viewModel::tutupForm,
+            bisaSimpan = uiState.adaPerubahan
         ) {
             PilihanDropdown(
                 label = "Karya (hanya yang Disetujui)",
@@ -90,13 +92,16 @@ fun HalamanPilihan(
                 teks = { it.judul },
                 onPilih = { viewModel.ubahForm(form.copy(karyaId = it.id)) },
                 pesanKosong = "Semua karya Disetujui sudah menjadi pilihan",
+                error = uiState.errorKolom(KaryaPilihanAdminViewModel.KOLOM_KARYA),
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            KolomForm(
                 value = form.label,
                 onValueChange = { viewModel.ubahForm(form.copy(label = it)) },
-                label = { Text("Label banner") },
-                singleLine = true,
+                label = "Label banner",
+                error = uiState.errorKolom(KaryaPilihanAdminViewModel.KOLOM_LABEL),
+                teksBantuan = "Contoh Inspiratif",
+                maks = Validasi.MAKS_LABEL,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
             )
