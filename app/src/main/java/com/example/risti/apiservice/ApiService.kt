@@ -3,22 +3,31 @@ package com.example.risti.apiservice
 import com.example.risti.modeldata.ApiResponse
 import com.example.risti.modeldata.DaftarReview
 import com.example.risti.modeldata.HasilReview
+import com.example.risti.modeldata.IdData
 import com.example.risti.modeldata.IdKarya
 import com.example.risti.modeldata.IdKoleksi
 import com.example.risti.modeldata.Karya
 import com.example.risti.modeldata.KaryaPilihan
+import com.example.risti.modeldata.KaryaPilihanRequest
 import com.example.risti.modeldata.Koleksi
 import com.example.risti.modeldata.LoginData
 import com.example.risti.modeldata.LoginRequest
+import com.example.risti.modeldata.NamaRequest
 import com.example.risti.modeldata.Pengguna
 import com.example.risti.modeldata.Referensi
+import com.example.risti.modeldata.ReferensiAdmin
 import com.example.risti.modeldata.RefreshData
 import com.example.risti.modeldata.RefreshRequest
 import com.example.risti.modeldata.RegisterRequest
+import com.example.risti.modeldata.Reviewer
+import com.example.risti.modeldata.ReviewerRequest
 import com.example.risti.modeldata.SimpanKoleksiRequest
+import com.example.risti.modeldata.Statistik
 import com.example.risti.modeldata.UbahCatatanRequest
 import com.example.risti.modeldata.UbahStatusRequest
 import com.example.risti.modeldata.Universitas
+import com.example.risti.modeldata.UniversitasAdmin
+import com.example.risti.modeldata.UniversitasRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -148,6 +157,76 @@ interface ApiService {
         @Path("id") id: Int,
         @Body body: UbahStatusRequest
     ): ApiResponse<HasilReview>
+
+    // ------------------------------------------------------------------
+    // Admin (REQ-42..64). Hanya untuk peran admin; server membalas 403 untuk peran lain.
+    // ------------------------------------------------------------------
+
+    @GET("admin/stats")
+    suspend fun statistik(): ApiResponse<Statistik>
+
+    @GET("admin/universitas")
+    suspend fun universitasAdmin(@Query("q") q: String? = null): ApiResponse<List<UniversitasAdmin>>
+
+    @POST("admin/universitas")
+    suspend fun tambahUniversitas(@Body body: UniversitasRequest): ApiResponse<IdData>
+
+    @PUT("admin/universitas/{id}")
+    suspend fun ubahUniversitas(@Path("id") id: Int, @Body body: UniversitasRequest): ApiResponse<IdData>
+
+    @DELETE("admin/universitas/{id}")
+    suspend fun hapusUniversitas(@Path("id") id: Int): ApiResponse<Unit>
+
+    @GET("admin/reviewer")
+    suspend fun reviewerAdmin(@Query("q") q: String? = null): ApiResponse<List<Reviewer>>
+
+    @POST("admin/reviewer")
+    suspend fun tambahReviewer(@Body body: ReviewerRequest): ApiResponse<IdData>
+
+    @PUT("admin/reviewer/{id}")
+    suspend fun ubahReviewer(@Path("id") id: Int, @Body body: ReviewerRequest): ApiResponse<IdData>
+
+    @DELETE("admin/reviewer/{id}")
+    suspend fun hapusReviewer(@Path("id") id: Int): ApiResponse<Unit>
+
+    /** Untuk admin, server menambahkan jumlah_karya pada setiap kategori. */
+    @GET("kategori")
+    suspend fun kategoriAdmin(@Query("q") q: String? = null): ApiResponse<List<ReferensiAdmin>>
+
+    @POST("kategori")
+    suspend fun tambahKategori(@Body body: NamaRequest): ApiResponse<IdData>
+
+    @PUT("kategori/{id}")
+    suspend fun ubahKategori(@Path("id") id: Int, @Body body: NamaRequest): ApiResponse<IdData>
+
+    @DELETE("kategori/{id}")
+    suspend fun hapusKategori(@Path("id") id: Int): ApiResponse<Unit>
+
+    /** Untuk admin, server menambahkan jumlah_karya pada setiap jenis karya. */
+    @GET("jenis-karya")
+    suspend fun jenisKaryaAdmin(@Query("q") q: String? = null): ApiResponse<List<ReferensiAdmin>>
+
+    @POST("jenis-karya")
+    suspend fun tambahJenisKarya(@Body body: NamaRequest): ApiResponse<IdData>
+
+    @PUT("jenis-karya/{id}")
+    suspend fun ubahJenisKarya(@Path("id") id: Int, @Body body: NamaRequest): ApiResponse<IdData>
+
+    @DELETE("jenis-karya/{id}")
+    suspend fun hapusJenisKarya(@Path("id") id: Int): ApiResponse<Unit>
+
+    /** Untuk admin, server mengirim semua karya pilihan apa pun status karyanya. */
+    @GET("karya-pilihan")
+    suspend fun karyaPilihanAdmin(@Query("q") q: String? = null): ApiResponse<List<KaryaPilihan>>
+
+    @POST("karya-pilihan")
+    suspend fun tambahKaryaPilihan(@Body body: KaryaPilihanRequest): ApiResponse<IdData>
+
+    @PUT("karya-pilihan/{id}")
+    suspend fun ubahKaryaPilihan(@Path("id") id: Int, @Body body: KaryaPilihanRequest): ApiResponse<IdData>
+
+    @DELETE("karya-pilihan/{id}")
+    suspend fun hapusKaryaPilihan(@Path("id") id: Int): ApiResponse<Unit>
 }
 
 /**
