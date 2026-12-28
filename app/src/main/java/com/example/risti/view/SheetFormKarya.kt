@@ -58,6 +58,7 @@ import com.example.risti.modeldata.Referensi
 import com.example.risti.ui.theme.MenungguLatar
 import com.example.risti.ui.theme.MenungguTeks
 import com.example.risti.viewmodel.FormKaryaViewModel
+import com.example.risti.viewmodel.Validasi
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
@@ -145,7 +146,9 @@ fun SheetFormKarya(
                 onValueChange = viewModel::ubahJudul,
                 label = { Text("Judul") },
                 isError = uiState.errorJudul != null,
-                supportingText = { uiState.errorJudul?.let { Text(it) } },
+                supportingText = {
+                    Text(uiState.errorJudul ?: "${uiState.judul.length}/${Validasi.MAKS_JUDUL}, minimal ${Validasi.MIN_JUDUL} karakter")
+                },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -156,7 +159,9 @@ fun SheetFormKarya(
                 label = { Text("Abstrak") },
                 minLines = 4,
                 isError = uiState.errorAbstrak != null,
-                supportingText = { uiState.errorAbstrak?.let { Text(it) } },
+                supportingText = {
+                    Text(uiState.errorAbstrak ?: "${uiState.abstrak.trim().length} karakter, minimal ${Validasi.MIN_ABSTRAK}")
+                },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -225,9 +230,19 @@ fun SheetFormKarya(
                 )
             }
 
+            // Form ubah tanpa perubahan tidak dikirim, agar status karya tidak kembali Menunggu (REQ-27).
+            if (!uiState.adaPerubahan) {
+                Text(
+                    text = "Belum ada perubahan. Ubah data atau ganti file PDF untuk menyimpan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
             Button(
                 onClick = viewModel::simpan,
-                enabled = !uiState.sedangMenyimpan,
+                enabled = !uiState.sedangMenyimpan && uiState.adaPerubahan,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 16.dp)
