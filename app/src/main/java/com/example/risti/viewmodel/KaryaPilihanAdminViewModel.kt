@@ -60,7 +60,7 @@ class KaryaPilihanAdminViewModel(
     override suspend fun kirim(id: Int?, form: FormKaryaPilihan) =
         repositoriAdmin.simpanKaryaPilihan(
             id,
-            KaryaPilihanRequest(karyaId = form.karyaId ?: 0, label = form.label.trim(), warna = form.warna)
+            KaryaPilihanRequest(karyaId = form.karyaId ?: 0, label = Validasi.rapikan(form.label), warna = form.warna)
         )
 
     /** REQ-63 */
@@ -76,9 +76,15 @@ class KaryaPilihanAdminViewModel(
             ?: DaftarWarnaBanner.first().hex
     )
 
-    override fun periksa(form: FormKaryaPilihan, tambah: Boolean): String? = when {
-        form.karyaId == null -> "Karya wajib dipilih"
-        form.label.isBlank() -> "Label wajib diisi"
-        else -> null
+    /** REQ-61: karya wajib dipilih; label minimal 3 huruf tanpa simbol khusus, maksimal 50 karakter. */
+    override fun periksa(form: FormKaryaPilihan, tambah: Boolean): ErrorKolom? = when {
+        form.karyaId == null -> ErrorKolom(KOLOM_KARYA, "Karya wajib dipilih")
+        else -> Validasi.pesanNamaData(Validasi.rapikan(form.label), "Label", Validasi.MAKS_LABEL)
+            ?.let { ErrorKolom(KOLOM_LABEL, it) }
+    }
+
+    companion object {
+        const val KOLOM_KARYA = "karya"
+        const val KOLOM_LABEL = "label"
     }
 }

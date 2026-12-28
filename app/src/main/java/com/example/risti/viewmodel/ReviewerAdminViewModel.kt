@@ -1,6 +1,5 @@
 package com.example.risti.viewmodel
 
-import android.util.Patterns
 import androidx.lifecycle.viewModelScope
 import com.example.risti.modeldata.Referensi
 import com.example.risti.modeldata.Reviewer
@@ -19,7 +18,9 @@ data class FormReviewer(
     val universitasId: Int? = null,
     val kategoriId: Int? = null,
     val email: String = "",
-    val password: String = ""
+    val password: String = "",
+    /** Hanya dicocokkan di aplikasi untuk mencegah salah ketik; tidak dikirim ke server. */
+    val konfirmasiPassword: String = ""
 )
 
 /** NIDN selalu 10 digit angka (REQ-49). */
@@ -63,7 +64,7 @@ class ReviewerAdminViewModel(
         repositoriAdmin.simpanReviewer(
             id,
             ReviewerRequest(
-                nama = form.nama.trim(),
+                nama = Validasi.rapikan(form.nama),
                 nidn = form.nidn.trim(),
                 universitasId = form.universitasId ?: 0,
                 kategoriId = form.kategoriId ?: 0,
@@ -86,18 +87,34 @@ class ReviewerAdminViewModel(
         email = item.email
     )
 
-    /** REQ-48, REQ-49. Email dan NIDN yang sudah dipakai diperiksa server (BR-07). */
-    override fun periksa(form: FormReviewer, tambah: Boolean): String? {
+    /**
+     * REQ-48, REQ-49: nama hanya huruf dan gelar, NIDN 10 digit, email valid, password minimal 8
+     * (opsional saat mengubah) dan sama dengan konfirmasinya. Email dan NIDN kembar diperiksa server (BR-07).
+     */
+    override fun periksa(form: FormReviewer, tambah: Boolean): ErrorKolom? {
         val nidn = form.nidn.trim()
-        return when {
-            form.nama.isBlank() || nidn.isEmpty() || form.universitasId == null ||
-                    form.kategoriId == null || form.email.isBlank() || (tambah && form.password.isEmpty()) ->
-                if (tambah) "Nama, NIDN, universitas, keahlian, email, dan password wajib diisi"
-                else "Nama, NIDN, universitas, keahlian, dan email wajib diisi"
-            nidn.length != PANJANG_NIDN || !nidn.all { it in '0'..'9' } -> "NIDN harus 10 digit angka"
-            !Patterns.EMAIL_ADDRESS.matcher(form.email.trim()).matches() -> "Format email tidak valid"
-            form.password.isNotEmpty() && form.password.length < 8 -> "Password minimal 8 karakter"
-            else -> null
+        Validasi.pesanNama(Validasi.rapikan(form.nama))?.let { return ErrorKolom(KOLOM_NAMA, it) }
+        when {
+            nidn.isEmpty() -> return ErrorKolom(KOLOM_NIDN, "NIDN wajib diisi")
+            nidn.length != PANJANG_NIDN || !Validasi.hanyaAngka(nidn) ->
+                return ErrorKolom(KOLOM_NIDN, "NIDN harus 10 digit angka")
         }
+        if (form.universitasId == null) return ErrorKolom(KOLOM_UNIVERSITAS, "Pilih universitas")
+        if (form.kategoriId == null) return ErrorKolom(KOLOM_KEAHLIAN, "Pilih keahlian")
+        Validasi.pesanEmail(form.email.trim())?.let { return ErrorKolom(KOLOM_EMAIL, it) }
+        Validasi.pesanPassword(form.password, wajib = tambah)?.let { return ErrorKolom(KOLOM_PASSWORD, it) }
+        Validasi.pesanKonfirmasi(form.password, form.konfirmasiPassword)
+            ?.let { return ErrorKolom(KOLOM_KONFIRMASI, it) }
+        return null
+    }
+
+    companion object {
+        const val KOLOM_NAMA = "nama"
+        const val KOLOM_NIDN = "nidn"
+        const val KOLOM_UNIVERSITAS = "universitas"
+        const val KOLOM_KEAHLIAN = "keahlian"
+        const val KOLOM_EMAIL = "email"
+        const val KOLOM_PASSWORD = "password"
+        const val KOLOM_KONFIRMASI = "konfirmasi"
     }
 }

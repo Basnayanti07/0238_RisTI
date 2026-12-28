@@ -29,12 +29,30 @@ data class KelolaUiState<T, F>(
     val idDiubah: Int? = null,
     /** Pesan gagal di dalam bottom sheet, baik dari pemeriksaan aplikasi maupun dari server. */
     val errorForm: String? = null,
+    /** Nama kolom yang salah; pesannya tampil di bawah kolom itu. null = pesan umum di atas form. */
+    val kolomError: String? = null,
+    /** Isi form saat tombol ubah ditekan, untuk mengetahui apakah ada perubahan. */
+    val formAwal: F? = null,
     /** Data yang ditanyakan di dialog Hapus data. */
     val akanDihapus: T? = null,
     val sedangMenyimpan: Boolean = false,
     /** Pesan berhasil atau gagal untuk snackbar. */
     val pesanInfo: String? = null
-)
+) {
+    /** Form tambah selalu boleh disimpan; form ubah hanya bila isinya berbeda dari data lama. */
+    val adaPerubahan: Boolean
+        get() = idDiubah == null || form != formAwal
+
+    /** Pesan untuk satu kolom, atau null jika kolom itu tidak salah. */
+    fun errorKolom(kolom: String): String? = errorForm.takeIf { kolomError == kolom }
+
+    /** Pesan yang tidak terkait kolom tertentu, misalnya penolakan dari server (409). */
+    val errorUmum: String?
+        get() = errorForm.takeIf { kolomError == null }
+}
+
+/** Hasil pemeriksaan form: kolom yang salah dan pesannya. */
+data class ErrorKolom(val kolom: String, val pesan: String)
 
 /**
  * Logika yang sama untuk tab Universitas, Reviewer, Kategori, Jenis Karya, dan menu Pilihan.
@@ -61,8 +79,8 @@ abstract class KelolaDataViewModel<T, F>(private val formKosong: F) : ViewModel(
     /** Isi form saat tombol ubah ditekan. */
     protected abstract fun formDari(item: T): F
 
-    /** Pesan jika isian belum benar, atau null jika form boleh dikirim. */
-    protected abstract fun periksa(form: F, tambah: Boolean): String?
+    /** Kolom yang salah beserta pesannya, atau null jika form boleh dikirim. */
+    protected abstract fun periksa(form: F, tambah: Boolean): ErrorKolom?
 
     /** Dipanggil setiap halaman tampil, agar data selalu terbaru. */
     fun muat() = jalankan(jeda = 0L)
@@ -91,19 +109,26 @@ abstract class KelolaDataViewModel<T, F>(private val formKosong: F) : ViewModel(
     // ---------------- Tambah dan ubah lewat bottom sheet ----------------
 
     open fun bukaTambah() {
-        _uiState.update { it.copy(form = formKosong, idDiubah = null, errorForm = null) }
+        _uiState.update {
+            it.copy(form = formKosong, formAwal = null, idDiubah = null, errorForm = null, kolomError = null)
+        }
     }
 
     open fun bukaUbah(item: T) {
-        _uiState.update { it.copy(form = formDari(item), idDiubah = idDari(item), errorForm = null) }
+        val awal = formDari(item)
+        _uiState.update {
+            it.copy(form = awal, formAwal = awal, idDiubah = idDari(item), errorForm = null, kolomError = null)
+        }
     }
 
     fun ubahForm(form: F) {
-        _uiState.update { it.copy(form = form, errorForm = null) }
+        _uiState.update { it.copy(form = form, errorForm = null, kolomError = null) }
     }
 
     fun tutupForm() {
-        _uiState.update { it.copy(form = null, idDiubah = null, errorForm = null) }
+        _uiState.update {
+            it.copy(form = null, formAwal = null, idDiubah = null, errorForm = null, kolomError = null)
+        }
     }
 
     fun simpan() {
@@ -111,17 +136,20 @@ abstract class KelolaDataViewModel<T, F>(private val formKosong: F) : ViewModel(
         val form = state.form ?: return
         val id = state.idDiubah
 
-        periksa(form, tambah = id == null)?.let { pesan ->
-            _uiState.update { it.copy(errorForm = pesan) }
+        // Form ubah tanpa perubahan tidak dikirim ke server.
+        if (!state.adaPerubahan) return
+
+        periksa(form, tambah = id == null)?.let { error ->
+            _uiState.update { it.copy(errorForm = error.pesan, kolomError = error.kolom) }
             return
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenyimpan = true, errorForm = null) }
+            _uiState.update { it.copy(sedangMenyimpan = true, errorForm = null, kolomError = null) }
             try {
                 val pesan = kirim(id, form)
                 _uiState.update {
-                    it.copy(sedangMenyimpan = false, form = null, idDiubah = null, pesanInfo = pesan)
+                    it.copy(sedangMenyimpan = false, form = null, formAwal = null, idDiubah = null, pesanInfo = pesan)
                 }
                 muat()
             } catch (e: CancellationException) {

@@ -209,7 +209,8 @@ fun TombolUbahHapus(onUbah: () -> Unit, onHapus: () -> Unit) {
 /**
  * Bottom sheet form tambah dan ubah (SRS 4.1): judul dan tombol tutup, pesan gagal,
  * isian, lalu tombol Simpan selebar layar (sesuai prototipe).
- * error berisi pesan gagal dari pemeriksaan aplikasi atau dari server.
+ * error berisi pesan umum (misalnya penolakan dari server); pesan per kolom tampil di bawah kolomnya.
+ * bisaSimpan = false pada form ubah yang belum diubah, sehingga tombol Simpan nonaktif.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -219,6 +220,7 @@ fun SheetFormData(
     sedangMenyimpan: Boolean,
     onSimpan: () -> Unit,
     onBatal: () -> Unit,
+    bisaSimpan: Boolean = true,
     isi: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -247,9 +249,16 @@ fun SheetFormData(
                 )
             }
             isi()
+            if (!bisaSimpan) {
+                Text(
+                    text = "Belum ada perubahan. Ubah data terlebih dahulu untuk menyimpan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Button(
                 onClick = onSimpan,
-                enabled = !sedangMenyimpan,
+                enabled = !sedangMenyimpan && bisaSimpan,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
@@ -264,6 +273,36 @@ fun SheetFormData(
     }
 }
 
+/**
+ * Kolom teks di form admin. Pesan error tampil di bawah kolom; jika tidak ada error,
+ * yang tampil teks bantuan dan penghitung karakter. Isian dipotong sesuai batas Kamus Data.
+ */
+@Composable
+fun KolomForm(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    error: String?,
+    modifier: Modifier = Modifier,
+    teksBantuan: String? = null,
+    maks: Int? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+) {
+    val keterangan = error ?: listOfNotNull(teksBantuan, maks?.let { "${value.length}/$it" })
+        .joinToString(" · ")
+        .ifEmpty { null }
+    OutlinedTextField(
+        value = value,
+        onValueChange = { teks -> onValueChange(if (maks != null) teks.take(maks) else teks) },
+        label = { Text(label) },
+        singleLine = true,
+        isError = error != null,
+        supportingText = keterangan?.let { { Text(it) } },
+        keyboardOptions = keyboardOptions,
+        modifier = modifier
+    )
+}
+
 /** Dialog konfirmasi sebelum menghapus (SRS 4.1, 5.2). */
 @Composable
 fun DialogHapusData(
@@ -275,7 +314,8 @@ fun DialogHapusData(
     AlertDialog(
         onDismissRequest = { if (!sedangMenghapus) onBatal() },
         title = { Text("Hapus data") },
-        text = { Text(pesan) },
+        // Kalimat penutup disamakan dengan dialog hapus karya di Karya Saya.
+        text = { Text("$pesan Tindakan ini tidak dapat dibatalkan.") },
         confirmButton = {
             TextButton(
                 onClick = onHapus,
@@ -300,7 +340,8 @@ fun <T> PilihanDropdown(
     onPilih: (T) -> Unit,
     modifier: Modifier = Modifier,
     pesanKosong: String = "Memuat pilihan...",
-    teksBantuan: String? = null
+    teksBantuan: String? = null,
+    error: String? = null
 ) {
     var terbuka by remember { mutableStateOf(false) }
 
@@ -316,7 +357,8 @@ fun <T> PilihanDropdown(
             singleLine = true,
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = terbuka) },
-            supportingText = teksBantuan?.let { { Text(it) } },
+            isError = error != null,
+            supportingText = (error ?: teksBantuan)?.let { { Text(it) } },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
