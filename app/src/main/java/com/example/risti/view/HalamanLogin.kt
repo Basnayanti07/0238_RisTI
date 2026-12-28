@@ -30,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.view.komponen.KepalaAuth
+import com.example.risti.view.komponen.KolomPassword
 import com.example.risti.viewmodel.LoginViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
@@ -92,18 +92,12 @@ fun HalamanLogin(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
+            KolomPassword(
                 value = uiState.password,
                 onValueChange = viewModel::ubahPassword,
-                label = { Text("Password") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                isError = uiState.errorPassword != null,
-                supportingText = { uiState.errorPassword?.let { Text(it) } },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
+                label = "Password",
+                error = uiState.errorPassword,
+                imeAction = ImeAction.Done,
                 keyboardActions = KeyboardActions(onDone = { viewModel.masuk() }),
                 modifier = Modifier.fillMaxWidth()
             )
