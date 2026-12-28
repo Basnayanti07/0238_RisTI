@@ -115,6 +115,11 @@ class ReviewViewModel(private val repositoriReview: RepositoriReview) : ViewMode
             _uiState.update { it.copy(errorAlasan = "Alasan minimal $MIN_ALASAN_TOLAK karakter") }
             return
         }
+        // Alasan menjadi catatan perbaikan bagi penulis, jadi tidak boleh hanya simbol atau angka.
+        if (Validasi.jumlahHuruf(alasan) < Validasi.MIN_HURUF_ALASAN) {
+            _uiState.update { it.copy(errorAlasan = "Alasan minimal berisi ${Validasi.MIN_HURUF_ALASAN} huruf") }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMengirim = karya.id) }
             try {
