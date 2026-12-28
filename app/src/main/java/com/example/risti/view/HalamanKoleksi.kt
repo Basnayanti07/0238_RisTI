@@ -60,6 +60,7 @@ import com.example.risti.view.komponen.IkonJenis
 import com.example.risti.view.komponen.labelAsal
 import com.example.risti.view.route.DestinasiKoleksi
 import com.example.risti.viewmodel.KoleksiViewModel
+import com.example.risti.viewmodel.MAKS_CATATAN
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
 /**
@@ -90,6 +91,8 @@ fun HalamanKoleksi(
         SheetCatatan(
             judul = item.judul,
             catatan = uiState.teksCatatan,
+            error = uiState.errorCatatan,
+            bisaSimpan = uiState.catatanBerubah,
             sedangMenyimpan = uiState.sedangMenyimpan,
             onUbah = viewModel::ubahTeksCatatan,
             onSimpan = viewModel::simpanCatatan,
@@ -257,6 +260,8 @@ private fun KartuKoleksi(
 private fun SheetCatatan(
     judul: String,
     catatan: String,
+    error: String?,
+    bisaSimpan: Boolean,
     sedangMenyimpan: Boolean,
     onUbah: (String) -> Unit,
     onSimpan: () -> Unit,
@@ -285,7 +290,8 @@ private fun SheetCatatan(
                 label = { Text("Catatan") },
                 placeholder = { Text("Misalnya: referensi untuk bab 2") },
                 minLines = 4,
-                supportingText = { Text("${catatan.length}/1000") },
+                isError = error != null,
+                supportingText = { Text(error ?: "${catatan.length}/$MAKS_CATATAN") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -294,7 +300,8 @@ private fun SheetCatatan(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
                 TextButton(onClick = onBatal, enabled = !sedangMenyimpan) { Text("Batal") }
-                Button(onClick = onSimpan, enabled = !sedangMenyimpan) {
+                // Simpan nonaktif selama catatan belum diubah, termasuk catatan kosong yang tetap kosong.
+                Button(onClick = onSimpan, enabled = !sedangMenyimpan && bisaSimpan) {
                     if (sedangMenyimpan) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     } else {

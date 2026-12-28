@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Panjang maksimal catatan pribadi, sama dengan server. */
+const val MAKS_CATATAN = 1000
+
 /** Seluruh state halaman Koleksi. */
 data class KoleksiUiState(
     val kataKunci: String = "",
@@ -23,11 +26,19 @@ data class KoleksiUiState(
     /** Item yang catatannya sedang diubah; bottom sheet terbuka jika tidak null (REQ-32). */
     val koleksiDiedit: Koleksi? = null,
     val teksCatatan: String = "",
+    val errorCatatan: String? = null,
     /** Item yang ditanyakan di dialog konfirmasi hapus (REQ-32). */
     val koleksiAkanDihapus: Koleksi? = null,
     val sedangMenyimpan: Boolean = false,
     val pesanInfo: String? = null
-)
+) {
+    /**
+     * Simpan hanya aktif bila catatan berubah. Catatan kosong yang tetap kosong tidak bisa disimpan,
+     * sedangkan catatan lama yang dikosongkan boleh disimpan sebagai "hapus catatan".
+     */
+    val catatanBerubah: Boolean
+        get() = koleksiDiedit != null && teksCatatan.trim() != koleksiDiedit.catatan.trim()
+}
 
 class KoleksiViewModel(private val repositoriKoleksi: RepositoriKoleksi) : ViewModel() {
 
@@ -64,25 +75,41 @@ class KoleksiViewModel(private val repositoriKoleksi: RepositoriKoleksi) : ViewM
     // ---------------- REQ-32: ubah catatan lewat bottom sheet ----------------
 
     fun mulaiUbahCatatan(koleksi: Koleksi) {
-        _uiState.update { it.copy(koleksiDiedit = koleksi, teksCatatan = koleksi.catatan) }
+        _uiState.update { it.copy(koleksiDiedit = koleksi, teksCatatan = koleksi.catatan, errorCatatan = null) }
     }
 
     fun ubahTeksCatatan(teks: String) {
-        if (teks.length <= 1000) _uiState.update { it.copy(teksCatatan = teks) }
+        if (teks.length <= MAKS_CATATAN) _uiState.update { it.copy(teksCatatan = teks, errorCatatan = null) }
     }
 
     fun batalUbahCatatan() {
-        _uiState.update { it.copy(koleksiDiedit = null, teksCatatan = "") }
+        _uiState.update { it.copy(koleksiDiedit = null, teksCatatan = "", errorCatatan = null) }
     }
 
     fun simpanCatatan() {
-        val item = _uiState.value.koleksiDiedit ?: return
+        val state = _uiState.value
+        val item = state.koleksiDiedit ?: return
+        if (!state.catatanBerubah) return
+
+        val catatan = state.teksCatatan.trim()
+        // Catatan boleh kosong (REQ-30), tetapi jika diisi tidak boleh hanya simbol atau angka.
+        if (catatan.isNotEmpty() && Validasi.jumlahHuruf(catatan) < Validasi.MIN_HURUF_CATATAN) {
+            _uiState.update { it.copy(errorCatatan = "Catatan minimal berisi ${Validasi.MIN_HURUF_CATATAN} huruf") }
+            return
+        }
+
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMenyimpan = true) }
             try {
-                val pesan = repositoriKoleksi.ubahCatatan(item.id, _uiState.value.teksCatatan.trim())
+                val pesan = repositoriKoleksi.ubahCatatan(item.id, catatan)
                 _uiState.update {
-                    it.copy(sedangMenyimpan = false, koleksiDiedit = null, teksCatatan = "", pesanInfo = pesan)
+                    it.copy(
+                        sedangMenyimpan = false,
+                        koleksiDiedit = null,
+                        teksCatatan = "",
+                        // Catatan lama yang dikosongkan berarti dihapus, bukan "disimpan".
+                        pesanInfo = if (catatan.isEmpty()) "Catatan dihapus" else pesan
+                    )
                 }
                 muat()
             } catch (e: Exception) {
