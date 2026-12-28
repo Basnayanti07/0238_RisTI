@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -39,11 +40,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.risti.modeldata.Universitas
 import com.example.risti.view.komponen.KepalaAuth
+import com.example.risti.view.komponen.KolomPassword
 import com.example.risti.viewmodel.RegisterViewModel
 import com.example.risti.viewmodel.provider.PenyediaViewModel
 
@@ -143,20 +144,23 @@ fun HalamanRegister(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
+            KolomPassword(
                 value = uiState.password,
                 onValueChange = viewModel::ubahPassword,
-                label = { Text("Password") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                isError = uiState.errorPassword != null,
-                supportingText = {
-                    Text(uiState.errorPassword ?: "Minimal 8 karakter")
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
+                label = "Password",
+                error = uiState.errorPassword,
+                teksBantuan = "Minimal 8 karakter",
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Konfirmasi hanya dicocokkan di aplikasi untuk mencegah salah ketik; tidak dikirim ke server.
+            KolomPassword(
+                value = uiState.konfirmasiPassword,
+                onValueChange = viewModel::ubahKonfirmasiPassword,
+                label = "Ulangi password",
+                error = uiState.errorKonfirmasi,
+                imeAction = ImeAction.Done,
+                keyboardActions = KeyboardActions(onDone = { viewModel.daftar() }),
                 modifier = Modifier.fillMaxWidth()
             )
 

@@ -1,6 +1,5 @@
 package com.example.risti.viewmodel
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.risti.apiservice.pesanError
@@ -20,11 +19,13 @@ data class RegisterUiState(
     val universitas: Universitas? = null,
     val email: String = "",
     val password: String = "",
+    val konfirmasiPassword: String = "",
     val errorNama: String? = null,
     val errorNim: String? = null,
     val errorUniversitas: String? = null,
     val errorEmail: String? = null,
     val errorPassword: String? = null,
+    val errorKonfirmasi: String? = null,
     val daftarUniversitas: List<Universitas> = emptyList(),
     val sedangMemuat: Boolean = false,
     val pesanError: String? = null,
@@ -57,8 +58,10 @@ class RegisterViewModel(private val repositoriAuth: RepositoriAuth) : ViewModel(
         _uiState.update { it.copy(nama = nama, errorNama = null) }
     }
 
+    /** NIM hanya bisa diketik angka, maksimal 11 digit (Kamus Data: CHAR(11)). */
     fun ubahNim(nim: String) {
-        _uiState.update { it.copy(nim = nim, errorNim = null) }
+        val angka = nim.filter { it in '0'..'9' }.take(Validasi.MAKS_NIM)
+        _uiState.update { it.copy(nim = angka, errorNim = null) }
     }
 
     fun pilihUniversitas(universitas: Universitas) {
@@ -70,7 +73,11 @@ class RegisterViewModel(private val repositoriAuth: RepositoriAuth) : ViewModel(
     }
 
     fun ubahPassword(password: String) {
-        _uiState.update { it.copy(password = password, errorPassword = null) }
+        _uiState.update { it.copy(password = password, errorPassword = null, errorKonfirmasi = null) }
+    }
+
+    fun ubahKonfirmasiPassword(konfirmasi: String) {
+        _uiState.update { it.copy(konfirmasiPassword = konfirmasi, errorKonfirmasi = null) }
     }
 
     fun pesanSudahDitampilkan() {
@@ -80,32 +87,26 @@ class RegisterViewModel(private val repositoriAuth: RepositoriAuth) : ViewModel(
     /** REQ-02: tolak data tidak valid, lalu REQ-03: simpan akun mahasiswa di server. */
     fun daftar() {
         val state = _uiState.value
-        val nama = state.nama.trim()
+        val nama = Validasi.rapikan(state.nama)
         val nim = state.nim.trim()
         val email = state.email.trim()
         val universitas = state.universitas
 
-        val errorNama = if (nama.isEmpty()) "Nama wajib diisi" else null
+        // Nama hanya huruf (boleh titik, koma, apostrof, strip), minimal 3 huruf.
+        val errorNama = Validasi.pesanNama(nama)
         val errorNim = when {
             nim.isEmpty() -> "NIM wajib diisi"
-            !nim.all { it in '0'..'9' } -> "NIM harus berupa angka"
-            nim.length > 11 -> "NIM maksimal 11 digit"
+            !Validasi.hanyaAngka(nim) -> "NIM harus berupa angka"
+            nim.length > Validasi.MAKS_NIM -> "NIM maksimal ${Validasi.MAKS_NIM} digit"
             else -> null
         }
         val errorUniversitas = if (universitas == null) "Pilih universitas" else null
-        val errorEmail = when {
-            email.isEmpty() -> "Email wajib diisi"
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
-            else -> null
-        }
-        val errorPassword = when {
-            state.password.isEmpty() -> "Password wajib diisi"
-            state.password.length < 8 -> "Password minimal 8 karakter"
-            else -> null
-        }
+        val errorEmail = Validasi.pesanEmail(email)
+        val errorPassword = Validasi.pesanPassword(state.password)
+        val errorKonfirmasi = Validasi.pesanKonfirmasi(state.password, state.konfirmasiPassword)
 
         if (universitas == null ||
-            listOf(errorNama, errorNim, errorEmail, errorPassword).any { it != null }
+            listOf(errorNama, errorNim, errorEmail, errorPassword, errorKonfirmasi).any { it != null }
         ) {
             _uiState.update {
                 it.copy(
@@ -113,7 +114,8 @@ class RegisterViewModel(private val repositoriAuth: RepositoriAuth) : ViewModel(
                     errorNim = errorNim,
                     errorUniversitas = errorUniversitas,
                     errorEmail = errorEmail,
-                    errorPassword = errorPassword
+                    errorPassword = errorPassword,
+                    errorKonfirmasi = errorKonfirmasi
                 )
             }
             return
